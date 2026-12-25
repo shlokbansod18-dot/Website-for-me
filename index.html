@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELORA — Soft Architecture for a Body in Motion</title>
+<meta name="description" content="VELORA is a small-run clothing house working in engineered natural fibre. Fourteen pieces a season, cut for drape, made to outlast it.">
+<meta name="theme-color" content="#1E0C1F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VELORA — Soft Architecture for a Body in Motion">
+<meta property="og:description" content="Fourteen pieces a season, cut for drape, made to outlast it.">
+<!-- Everything this site loads is same-origin, so the policy can be tight.
+     The one inline script is pinned by hash; inline styles are allowed
+     because the scroll engine writes custom properties to style attributes.
+     frame-ancestors is header-only, so set X-Frame-Options at the host. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-Wu9F2d0fsKH6WLK6hLUkywOQEilO4eudl0mrb0Pya80='">
+<link rel="icon" type="image/png" href="assets/img/logo-mark.png">
+
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/sections.css">
+<link rel="stylesheet" href="assets/css/fabric.css">
+<link rel="modulepreload" href="assets/js/main.js">
+<!-- Set before first paint: every state that only JS can undo
+     (the preloader, the reveal start states) is gated on this. -->
+<script>document.documentElement.classList.add('has-js');</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-ember" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#2A1029"/>
+      <stop offset="34%" stop-color="#8E6349"/>
+      <stop offset="66%" stop-color="#C28C6A"/>
+      <stop offset="100%" stop-color="#1E0C1F"/>
+    </linearGradient>
+    <linearGradient id="g-bone" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#F4EDE6"/>
+      <stop offset="45%" stop-color="#D9CCC0"/>
+      <stop offset="78%" stop-color="#8E6349"/>
+      <stop offset="100%" stop-color="#2A1029"/>
+    </linearGradient>
+    <linearGradient id="g-clay" x1="0" y1="0.15" x2="1" y2="0.9">
+      <stop offset="0%" stop-color="#1E0C1F"/>
+      <stop offset="40%" stop-color="#8E6349"/>
+      <stop offset="72%" stop-color="#DDA685"/>
+      <stop offset="100%" stop-color="#2A1029"/>
+    </linearGradient>
+    <linearGradient id="g-ash" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#351835"/>
+      <stop offset="48%" stop-color="#A890A2"/>
+      <stop offset="80%" stop-color="#5E325E"/>
+      <stop offset="100%" stop-color="#1E0C1F"/>
+    </linearGradient>
+    <linearGradient id="g-ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E0C1F"/>
+      <stop offset="52%" stop-color="#49204A"/>
+      <stop offset="86%" stop-color="#C28C6A"/>
+      <stop offset="100%" stop-color="#1E0C1F"/>
+    </linearGradient>
+    <linearGradient id="g-linen" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#F0E7DD"/>
+      <stop offset="42%" stop-color="#E2D5C7"/>
+      <stop offset="74%" stop-color="#A890A2"/>
+      <stop offset="100%" stop-color="#49204A"/>
+    </linearGradient>
+
+    <!-- Cloth recipe, in three moves:
+         (1) low-frequency turbulence displaces the gradient into drape shapes,
+         (2) a second, softened turbulence is lit as a height field so the
+             folds gain relief without turning grainy,
+         (3) the lighting is blended back over the gradient (k3 keeps the
+             brand colour from washing out) and clipped to the drape. -->
+    <filter id="drape-a" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0038 0.0100" numOctaves="4" seed="11" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="150" xChannelSelector="R" yChannelSelector="G" result="draped"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0020 0.0068" numOctaves="3" seed="17" result="rel"/>
+      <feGaussianBlur in="rel" stdDeviation="1.4" result="relS"/>
+      <feDiffuseLighting in="relS" lighting-color="#ffffff" surfaceScale="2.4" diffuseConstant="1.0" result="lit">
+        <feDistantLight azimuth="118" elevation="56"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="draped" operator="arithmetic" k1="0.92" k2="0" k3="0.30" k4="-0.05" result="cloth"/>
+      <feComposite in="cloth" in2="draped" operator="in"/>
+    </filter>
+    <filter id="drape-b" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0068 0.0055" numOctaves="5" seed="29" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="185" xChannelSelector="R" yChannelSelector="B" result="draped"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0042 0.0026" numOctaves="3" seed="41" result="rel"/>
+      <feGaussianBlur in="rel" stdDeviation="1.6" result="relS"/>
+      <feDiffuseLighting in="relS" lighting-color="#ffffff" surfaceScale="2.8" diffuseConstant="1.0" result="lit">
+        <feDistantLight azimuth="142" elevation="52"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="draped" operator="arithmetic" k1="0.95" k2="0" k3="0.28" k4="-0.05" result="cloth"/>
+      <feComposite in="cloth" in2="draped" operator="in"/>
+    </filter>
+    <filter id="drape-c" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="turbulence" baseFrequency="0.0050 0.0125" numOctaves="3" seed="53" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="120" xChannelSelector="G" yChannelSelector="R" result="draped"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0030 0.0058" numOctaves="3" seed="61" result="rel"/>
+      <feGaussianBlur in="rel" stdDeviation="1.3" result="relS"/>
+      <feDiffuseLighting in="relS" lighting-color="#ffffff" surfaceScale="2.1" diffuseConstant="1.05" result="lit">
+        <feDistantLight azimuth="96" elevation="60"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="draped" operator="arithmetic" k1="0.90" k2="0" k3="0.32" k4="-0.05" result="cloth"/>
+      <feComposite in="cloth" in2="draped" operator="in"/>
+    </filter>
+    <filter id="drape-d" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0030 0.0150" numOctaves="4" seed="71" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="200" xChannelSelector="R" yChannelSelector="G" result="draped"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0024 0.0080" numOctaves="3" seed="83" result="rel"/>
+      <feGaussianBlur in="rel" stdDeviation="1.5" result="relS"/>
+      <feDiffuseLighting in="relS" lighting-color="#ffffff" surfaceScale="2.6" diffuseConstant="1.0" result="lit">
+        <feDistantLight azimuth="128" elevation="54"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="draped" operator="arithmetic" k1="0.93" k2="0" k3="0.30" k4="-0.05" result="cloth"/>
+      <feComposite in="cloth" in2="draped" operator="in"/>
+    </filter>
+  <!-- ============ VELORA — GARMENT FLATS ============
+     Technical flats drawn as paths, filled with the same procedural
+     cloth the hero shaders use. No photography, no stock: the pieces
+     are the house's own drawings. ============================ -->
+<g id="gm-defs">
+</g>
+  </defs>
+</svg>
+
+<!-- ============ PRELOADER ============ -->
+<div class="preloader" role="status" aria-live="polite">
+  <div class="preloader__inner">
+    <span class="preloader__logo" aria-hidden="true"></span>
+    <div class="preloader__bar"><i></i></div>
+    <div class="preloader__pct">
+      <span>Loading the collection</span>
+      <span data-pct>000</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CURSOR + GRAIN + READING PROGRESS ============ -->
+<div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<!-- Chapter index down the right edge. Built from the sections that
+     carry data-chapter, so the markup stays the source of truth. -->
+<nav class="rail" aria-label="Chapters" hidden>
+  <p class="chapter-index" data-chapter-index aria-hidden="true"></p>
+  <span class="rail__ticks" data-rail></span>
+</nav>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="index.html" aria-label="Velora — home">
+      <span class="brand__logo" role="img" aria-label="Velora"></span>
+    </a>
+
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="regan.html">Regan</a>
+      <a class="nav__link" href="lookbook.html">Clothing</a>
+      <a class="nav__link" href="lingerie.html">Lingerie</a>
+      <a class="nav__link" href="#craft">The Cut</a>
+      <a class="nav__link" href="about.html">Atelier</a>
+    </nav>
+
+    <div class="nav__actions">
+      <a class="btn btn--ghost" href="#collection" data-magnetic="0.28">
+        <span>Shop SS26</span><span class="btn__arrow" aria-hidden="true">→</span>
+      </a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu" id="menu">
+  <ul class="menu__list">
+    <li class="menu__item"><a href="regan.html">Regan</a></li>
+    <li class="menu__item"><a href="lookbook.html">Clothing</a></li>
+    <li class="menu__item"><a href="lingerie.html">Lingerie</a></li>
+    <li class="menu__item"><a href="#craft">The Cut</a></li>
+    <li class="menu__item"><a href="about.html">Atelier</a></li>
+  </ul>
+  <div class="menu__foot">
+    <p class="meta">Mumbai — Porto — Kyoto</p>
+    <p class="meta">hello@velora.studio</p>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="opening" data-chapter="Opening" data-fx="exit">
+    <div class="hero__canvas">
+      <div class="gl-still" aria-hidden="true">
+        <div class="fabric"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"><rect x="-500" y="-400" width="2440" height="1700" fill="url(#g-ink)" filter="url(#drape-b)"/></svg></div>
+      </div>
+      <canvas data-gl="silk" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="hero__ticker" aria-hidden="true">
+      <p class="meta">Spring / Summer 26</p>
+      <p class="meta">Drop 01 — Live now</p>
+    </div>
+
+    <div class="shell hero__inner">
+      <p class="eyebrow" data-reveal>The Drape Study</p>
+      <!-- Line breaks in a hero headline are a design decision, so they are
+           authored here rather than left to the browser. -->
+      <h1 class="display h1 hero__title" data-lines>
+        <span class="rv-line"><span class="rv-inner" style="--i:0">Soft architecture</span></span>
+        <span class="rv-line"><span class="rv-inner" style="--i:1">for a body in</span></span>
+        <span class="rv-line"><span class="rv-inner" style="--i:2"><em class="serif accent-word">motion</em></span></span>
+      </h1>
+
+      <div class="hero__foot">
+        <p class="hero__blurb" data-reveal style="--i:1">
+          Fourteen pieces a season. Engineered natural fibre, cut on the bias,
+          finished by hand in three ateliers. Made in a limited run, and made to outlast it.
+        </p>
+        <div class="hero__cta" data-reveal style="--i:2">
+          <a class="btn" href="#collection" data-magnetic="0.3">
+            <span>Shop the collection</span><span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="link-sweep" href="lookbook.html">Lookbook</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-cue" aria-hidden="true">
+      <span class="meta">Scroll</span>
+      <span class="scroll-cue__rail"><i></i></span>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee marquee--accent" aria-hidden="true">
+    <div class="marquee__track">
+      <span>SS26 Drop 01</span><span class="marquee__star">✦</span>
+      <span class="marquee__ghost">Limited Run</span><span class="marquee__star">✦</span>
+      <span>Made for Drape</span><span class="marquee__star">✦</span>
+      <span class="marquee__ghost">Natural Fibre Only</span><span class="marquee__star">✦</span>
+    </div>
+  </div>
+
+  <!-- ============ MANIFESTO ============ -->
+  <section class="section" id="journal" data-chapter="Position">
+    <div class="shell grid">
+      <div class="manifesto__grid">
+        <div class="manifesto__left" data-fx="enter">
+          <p class="eyebrow">Position — 001</p>
+          <p class="manifesto__body" data-manifesto style="margin-top:var(--sp-4)">
+            <span class="word">We</span> <span class="word">make</span> <span class="word">fewer</span>
+            <span class="word">things,</span> <span class="word">better.</span>
+            <span class="word">Every</span> <span class="word">Velora</span> <span class="word">piece</span>
+            <span class="word">begins</span> <span class="word">as</span> <span class="word">one</span>
+            <span class="word">length</span> <span class="word">of</span> <span class="word">cloth</span>
+            <span class="word">and</span> <span class="word">ends</span> <span class="word">as</span>
+            <span class="word">something</span> <span class="word">you</span> <span class="word">still</span>
+            <span class="word">reach</span> <span class="word">for</span> <span class="word">in</span>
+            <span class="word">ten</span> <span class="word">years.</span>
+          </p>
+        </div>
+
+        <div class="manifesto__right">
+          <div class="manifesto__stat" data-reveal>
+            <b><span data-count="14">14</span></b>
+            <p>Pieces released per season. No mid-season filler, no repeats.</p>
+          </div>
+          <div class="manifesto__stat" data-reveal style="--i:1">
+            <b><span data-count="92">92</span>%</b>
+            <p>Of our fibre is traceable to the farm or the mill that spun it.</p>
+          </div>
+          <div class="manifesto__stat" data-reveal style="--i:2">
+            <b><span data-count="0">0</span></b>
+            <p>Virgin synthetics. Ever. Recycled cupro and nothing beyond it.</p>
+          </div>
+          <a class="link-sweep" href="about.html" data-reveal style="--i:3">Read the atelier notes</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" data-fx="enter" data-fx-from="1" data-fx-to="0.72" aria-hidden="true">
+      <span class="divider__mark"></span>
+    </div>
+
+  <!-- ============ COLLECTION ============ -->
+  <section class="section" id="collection" data-chapter="Collection">
+    <div class="shell">
+      <div class="section-head" data-fx="enter">
+        <div>
+          <p class="eyebrow">Collection — SS26</p>
+          <h2 class="display h2" data-split style="margin-top:var(--sp-3)">The first <em class="serif">fourteen</em></h2>
+        </div>
+        <a class="link-sweep" href="lookbook.html">All pieces (14) →</a>
+      </div>
+
+      <div class="grid">
+        <a class="product" href="regan.html" data-cursor="View" data-fx="enter" data-fx-to="0.7">
+          <div class="media product__media" data-media-in>
+            <span class="product__tag">Regan</span>
+            <span class="product__index" aria-hidden="true">01</span>
+            <div class="media__inner" data-fx="through" style="--depth:7">
+              <div class="well well--light"><img class="well__shot" src="assets/img/regan/shirt-plate.jpg" width="600" height="780" decoding="async" alt="The Regan Overshirt in teal and ivory, on the house linen sweep"></div>
+            </div>
+            <span class="product__peek" aria-hidden="true"><span>View piece</span><span>→</span></span>
+          </div>
+          <div class="product__info">
+            <div>
+              <p class="product__name">Regan Overshirt</p>
+              <div class="product__swatches" aria-hidden="true"><i style="background:#1F6E70"></i><i style="background:#E2D5C7"></i><i style="background:#1C2739"></i></div>
+            </div>
+            <p class="product__price">₹14,900</p>
+          </div>
+          <span class="product__line" aria-hidden="true"></span>
+        </a>
+
+        <a class="product" href="regan.html" data-cursor="View" data-fx="enter" data-fx-to="0.64">
+          <div class="media product__media" data-media-in>
+            <span class="product__tag">Regan</span>
+            <span class="product__index" aria-hidden="true">02</span>
+            <div class="media__inner" data-fx="through" style="--depth:10">
+              <div class="well well--light"><img class="well__shot" src="assets/img/regan/jacket-plate.jpg" width="600" height="780" decoding="async" alt="The Regan Jacket in teal and ivory, on the house linen sweep"></div>
+            </div>
+            <span class="product__peek" aria-hidden="true"><span>View piece</span><span>→</span></span>
+          </div>
+          <div class="product__info">
+            <div>
+              <p class="product__name">Regan Jacket</p>
+              <div class="product__swatches" aria-hidden="true"><i style="background:#1F6E70"></i><i style="background:#5A6244"></i><i style="background:#1C2739"></i></div>
+            </div>
+            <p class="product__price">₹26,400</p>
+          </div>
+          <span class="product__line" aria-hidden="true"></span>
+        </a>
+
+        <a class="product" href="lookbook.html#outerwear" data-cursor="View" data-fx="enter" data-fx-to="0.58">
+          <div class="media product__media" data-media-in>
+            <span class="product__tag">Last run</span>
+            <span class="product__index" aria-hidden="true">03</span>
+            <div class="media__inner" data-fx="through" style="--depth:8">
+              <div class="well well--light"><img class="well__shot" src="assets/img/shot/coat-plum.jpg" width="600" height="780" loading="lazy" decoding="async" alt="The Drape Coat in plum canvas with a camel leather belt, on a linen sweep"></div>
+            </div>
+            <span class="product__peek" aria-hidden="true"><span>View piece</span><span>→</span></span>
+          </div>
+          <div class="product__info">
+            <div>
+              <p class="product__name">The Drape Coat</p>
+              <div class="product__swatches" aria-hidden="true"><i style="background:#49204A"></i><i style="background:#C28C6A"></i><i style="background:#E2D5C7"></i></div>
+            </div>
+            <p class="product__price">₹38,000</p>
+          </div>
+          <span class="product__line" aria-hidden="true"></span>
+        </a>
+
+        <a class="product" href="lookbook.html#dresses" data-cursor="View" data-fx="enter" data-fx-to="0.52">
+          <div class="media product__media" data-media-in>
+            <span class="product__index" aria-hidden="true">04</span>
+            <div class="media__inner" data-fx="through" style="--depth:11">
+              <div class="well well--light"><img class="well__shot" src="assets/img/shot/dress-ivory.jpg" width="600" height="780" loading="lazy" decoding="async" alt="The Bias Slip Dress in ivory silk"></div>
+            </div>
+            <span class="product__peek" aria-hidden="true"><span>View piece</span><span>→</span></span>
+          </div>
+          <div class="product__info">
+            <div>
+              <p class="product__name">Bias Slip Dress</p>
+              <div class="product__swatches" aria-hidden="true"><i style="background:#E2D5C7"></i><i style="background:#C28C6A"></i></div>
+            </div>
+            <p class="product__price">₹18,400</p>
+          </div>
+          <span class="product__line" aria-hidden="true"></span>
+        </a>
+
+        <a class="product" href="lookbook.html#shirts" data-cursor="View" data-fx="enter" data-fx-to="0.46">
+          <div class="media product__media" data-media-in>
+            <span class="product__index" aria-hidden="true">05</span>
+            <div class="media__inner" data-fx="through" style="--depth:9">
+              <div class="well well--light"><img class="well__shot" src="assets/img/shot/shirt-camel.jpg" width="600" height="780" loading="lazy" decoding="async" alt="The Weightless Shirt in camel poplin with an ivory placket"></div>
+            </div>
+            <span class="product__peek" aria-hidden="true"><span>View piece</span><span>→</span></span>
+          </div>
+          <div class="product__info">
+            <div>
+              <p class="product__name">Weightless Shirt</p>
+              <div class="product__swatches" aria-hidden="true"><i style="background:#C28C6A"></i><i style="background:#E2D5C7"></i><i style="background:#49204A"></i></div>
+            </div>
+            <p class="product__price">₹11,200</p>
+          </div>
+          <span class="product__line" aria-hidden="true"></span>
+        </a>
+
+        <a class="product" href="lookbook.html#bottoms" data-cursor="View" data-fx="enter" data-fx-to="0.4">
+          <div class="media product__media" data-media-in>
+            <span class="product__index" aria-hidden="true">06</span>
+            <div class="media__inner" data-fx="through" style="--depth:7">
+              <div class="well well--light"><img class="well__shot" src="assets/img/shot/trouser-plum.jpg" width="600" height="780" loading="lazy" decoding="async" alt="The Wide Trouser in plum cloth"></div>
+            </div>
+            <span class="product__peek" aria-hidden="true"><span>View piece</span><span>→</span></span>
+          </div>
+          <div class="product__info">
+            <div>
+              <p class="product__name">Wide Trouser</p>
+              <div class="product__swatches" aria-hidden="true"><i style="background:#49204A"></i><i style="background:#1C2739"></i></div>
+            </div>
+            <p class="product__price">₹12,800</p>
+          </div>
+          <span class="product__line" aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <div class="section-head" data-fx="enter" style="margin-top:var(--sp-7)">
+        <div>
+          <p class="eyebrow">The house</p>
+          <h2 class="display h3" data-split style="margin-top:var(--sp-3)">Four <em class="serif">rooms</em></h2>
+        </div>
+        <p class="meta" style="max-width:34ch">Regan is the line we keep for the pieces that take the longest to make.</p>
+      </div>
+      <div class="depts">
+        <a class="dept" href="lookbook.html" data-fx="enter" data-fx-to="0.62" data-cursor="Open">
+          <span class="dept__go" aria-hidden="true">→</span>
+          <div class="dept__art"><img class="dept__shot" src="assets/img/shot/knit-clay.jpg" width="600" height="780" loading="lazy" decoding="async" alt="Clothing: the Ribbed Knit in clay wool"></div>
+          <p class="dept__name">Clothing</p>
+          <p class="dept__count">34 pieces</p>
+        </a>
+        <a class="dept" href="lookbook.html#shoes" data-fx="enter" data-fx-to="0.57" data-cursor="Open">
+          <span class="dept__go" aria-hidden="true">→</span>
+          <div class="dept__art"><img class="dept__shot" src="assets/img/shot/shoe-camel.jpg" width="600" height="780" loading="lazy" decoding="async" alt="Shoes: the Atelier Loafer in clay leather"></div>
+          <p class="dept__name">Shoes</p>
+          <p class="dept__count">9 pairs</p>
+        </a>
+        <a class="dept" href="lookbook.html#watches" data-fx="enter" data-fx-to="0.52" data-cursor="Open">
+          <span class="dept__go" aria-hidden="true">→</span>
+          <div class="dept__art"><img class="dept__shot" src="assets/img/shot/watch-bronze.jpg" width="600" height="780" loading="lazy" decoding="async" alt="Watches: Reference 01 in bronze"></div>
+          <p class="dept__name">Watches</p>
+          <p class="dept__count">6 references</p>
+        </a>
+        <a class="dept" href="lingerie.html" data-fx="enter" data-fx-to="0.47" data-cursor="Open">
+          <span class="dept__go" aria-hidden="true">→</span>
+          <div class="dept__art"><img class="dept__shot" src="assets/img/shot/set-ivory.jpg" width="600" height="780" loading="lazy" decoding="async" alt="Lingerie: the Silk Set in ivory"></div>
+          <p class="dept__name">Lingerie</p>
+          <p class="dept__count">12 pieces</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HORIZONTAL LOOKBOOK ============ -->
+  <section class="hscroll" id="book" data-chapter="Lookbook" data-hscroll style="height:340vh">
+    <div class="hscroll__sticky">
+      <div class="hscroll__track" data-hscroll-track>
+
+        <div class="hscroll__intro">
+          <p class="eyebrow">Lookbook — SS26</p>
+          <h2 class="display h3" style="margin-top:var(--sp-3)">Cloth in <em class="serif">daylight</em></h2>
+          <p class="lede" style="margin-top:var(--sp-3);font-size:var(--step-0)">
+            Shot over two mornings in Porto. No steaming, and no retouching of the fall of the fabric.
+          </p>
+        </div>
+
+        <figure class="hscroll__panel hscroll__panel--wide">
+          <div class="media"><div class="media__inner"><div class="fabric"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-300" y="-300" width="1400" height="1100" fill="url(#g-ember)" filter="url(#drape-b)"/></svg></div></div></div>
+          <figcaption class="hscroll__cap"><span class="meta">01 — Drape Coat</span><span class="meta">Porto, 07:12</span></figcaption>
+        </figure>
+
+        <figure class="hscroll__panel">
+          <div class="media"><div class="media__inner"><div class="fabric"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="900" fill="url(#g-bone)" filter="url(#drape-c)"/></svg></div></div></div>
+          <figcaption class="hscroll__cap"><span class="meta">02 — Bias Slip</span><span class="meta">Cupro-silk</span></figcaption>
+        </figure>
+
+        <figure class="hscroll__panel">
+          <div class="media"><div class="media__inner"><div class="fabric"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="900" fill="url(#g-clay)" filter="url(#drape-a)"/></svg></div></div></div>
+          <figcaption class="hscroll__cap"><span class="meta">03 — Fold Trouser</span><span class="meta">Wet-spun linen</span></figcaption>
+        </figure>
+
+        <figure class="hscroll__panel hscroll__panel--wide">
+          <div class="media"><div class="media__inner"><div class="fabric"><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-300" y="-300" width="1400" height="1100" fill="url(#g-ink)" filter="url(#drape-d)"/></svg></div></div></div>
+          <figcaption class="hscroll__cap"><span class="meta">04 — Full look</span><span class="meta">Porto, 08:40</span></figcaption>
+        </figure>
+
+        <figure class="hscroll__panel">
+          <div class="media"><div class="media__inner"><div class="fabric"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="900" fill="url(#g-ash)" filter="url(#drape-b)"/></svg></div></div></div>
+          <figcaption class="hscroll__cap"><span class="meta">05 — Weightless Shirt</span><span class="meta">148 GSM</span></figcaption>
+        </figure>
+
+        <div class="hscroll__intro">
+          <h3 class="display h4">See the <em class="serif">full</em> book</h3>
+          <a class="btn" href="lookbook.html" style="margin-top:var(--sp-3)" data-magnetic="0.3">
+            <span>Open lookbook</span><span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+      </div>
+      <div class="hscroll__progress" aria-hidden="true"><i data-hscroll-fill></i></div>
+    </div>
+  </section>
+
+  <!-- ============ THE CUT — LIGHT CHAPTER, STACKED PLATES ============
+       The page lifts to paper here. The tonal break is what keeps the
+       dark reading as a decision rather than a default. -->
+  <section class="section section--invert craft" id="craft" data-chapter="The Cut">
+    <div class="shell">
+      <div class="section-head" data-fx="enter">
+        <div>
+          <p class="eyebrow">Process — 002</p>
+          <h2 class="display h2" data-split style="margin-top:var(--sp-3)">Three moves, <em class="serif">no more</em></h2>
+        </div>
+        <p class="meta">Porto atelier — floor two</p>
+      </div>
+
+      <div class="stack" data-fx="cover">
+        <article class="stack__card" style="--n:0">
+          <p class="stack__num">01</p>
+          <div>
+            <h3 class="stack__title">One length, one cut</h3>
+            <p class="stack__body">
+              A pattern is laid on a single length of cloth and cut once. Nothing is
+              pieced to save yardage, so the grain runs the same way down the whole
+              garment and the drape stays honest.
+            </p>
+            <div class="stack__facts">
+              <p class="stack__fact"><span>Waste</span><b>Under 9%</b></p>
+              <p class="stack__fact"><span>Cut by</span><b>Hand, single ply</b></p>
+              <p class="stack__fact"><span>Time</span><b>2.5 hours</b></p>
+            </div>
+          </div>
+          <div class="media stack__plate">
+            <div class="media__inner"><div class="fabric"><svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-250" y="-250" width="1000" height="900" fill="url(#g-linen)" filter="url(#drape-a)"/></svg></div></div>
+          </div>
+        </article>
+
+        <article class="stack__card" style="--n:1">
+          <p class="stack__num">02</p>
+          <div>
+            <h3 class="stack__title">Turned to the bias</h3>
+            <p class="stack__body">
+              Every drape piece is cut at forty-five degrees to the weave. It costs
+              a third more cloth and it is the only reason the fabric falls around
+              a body instead of hanging off it.
+            </p>
+            <div class="stack__facts">
+              <p class="stack__fact"><span>Angle</span><b>45°</b></p>
+              <p class="stack__fact"><span>Extra cloth</span><b>+34%</b></p>
+              <p class="stack__fact"><span>Rest before sew</span><b>48 hours</b></p>
+            </div>
+          </div>
+          <div class="media stack__plate">
+            <div class="media__inner"><div class="fabric"><svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-250" y="-250" width="1000" height="900" fill="url(#g-clay)" filter="url(#drape-c)"/></svg></div></div>
+          </div>
+        </article>
+
+        <article class="stack__card" style="--n:2">
+          <p class="stack__num">03</p>
+          <div>
+            <h3 class="stack__title">Closed by hand</h3>
+            <p class="stack__body">
+              Hems, facings and every visible seam are finished by one person, who
+              signs the care label. If a seam fails inside five years we repair it,
+              and the repair is free.
+            </p>
+            <div class="stack__facts">
+              <p class="stack__fact"><span>Finishers</span><b>11 people</b></p>
+              <p class="stack__fact"><span>Signed label</span><b>Every piece</b></p>
+              <p class="stack__fact"><span>Repairs</span><b>Free, 5 years</b></p>
+            </div>
+          </div>
+          <div class="media stack__plate">
+            <div class="media__inner"><div class="fabric"><svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-250" y="-250" width="1000" height="900" fill="url(#g-ash)" filter="url(#drape-d)"/></svg></div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PULL QUOTE ============ -->
+  <section class="section pull" data-fx="enter" data-fx-to="0.66">
+    <div class="shell">
+      <blockquote class="pull__inner">
+        <p class="quote">
+          <span class="quote__mark" aria-hidden="true">“</span>Two hundred of something
+          <em class="accent-word">right</em>, before ten thousand of something close.
+        </p>
+        <p class="meta pull__attr">Velora — founding note, 2019</p>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ============ MATERIAL / 3D ============ -->
+  <section class="section material" id="material" data-chapter="Material">
+    <div class="bloom" style="width:44vw;height:44vw;left:-8vw;top:10%"></div>
+    <div class="shell">
+      <div class="material__grid">
+        <div class="material__viz" data-fx="enter" data-fx-to="0.64">
+          <div class="gl-still" aria-hidden="true">
+            <div class="fabric"><svg viewBox="0 0 700 700" preserveAspectRatio="xMidYMid slice"><rect x="-300" y="-300" width="1300" height="1300" fill="url(#g-ember)" filter="url(#drape-d)"/></svg></div>
+          </div>
+          <canvas data-gl="orb" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="material__copy" data-fx="enter" data-fx-to="0.58">
+          <p class="eyebrow">Material — 003</p>
+          <h2 class="display h3" data-split style="margin-top:var(--sp-3)">Five cloths. <em class="serif">Nothing</em> else.</h2>
+          <p class="lede" style="margin-top:var(--sp-3)">
+            We buy from five mills and we do not change them between seasons.
+            Consistency in the cloth is what lets the cut stay this quiet.
+          </p>
+
+          <div class="spec" style="margin-top:var(--sp-4)">
+            <div class="spec__row"><span class="spec__num">01</span><span class="spec__label">Cupro-silk jersey</span><span class="spec__val">148 GSM</span></div>
+            <div class="spec__row"><span class="spec__num">02</span><span class="spec__label">Regenerative merino</span><span class="spec__val">17.5 micron</span></div>
+            <div class="spec__row"><span class="spec__num">03</span><span class="spec__label">Wet-spun linen</span><span class="spec__val">Belgian flax</span></div>
+            <div class="spec__row"><span class="spec__num">04</span><span class="spec__label">Recycled cupro</span><span class="spec__val">100% post-mill</span></div>
+            <div class="spec__row"><span class="spec__num">05</span><span class="spec__label">Low-water dye</span><span class="spec__val">Azo-free</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE 2 ============ -->
+  <div class="marquee marquee--slow marquee--rev" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__ghost">Velora</span><span class="marquee__star">✦</span>
+      <span>Est. 2019</span><span class="marquee__star">✦</span>
+      <span class="marquee__ghost">Mumbai</span><span class="marquee__star">✦</span>
+      <span>Porto</span><span class="marquee__star">✦</span>
+      <span class="marquee__ghost">Kyoto</span><span class="marquee__star">✦</span>
+    </div>
+  </div>
+
+  <!-- ============ EDITORIAL ============ -->
+  <section class="section editorial" id="runs" data-chapter="Runs">
+    <div class="shell">
+      <div class="editorial__grid">
+        <div class="editorial__media" data-fx="enter" data-fx-to="0.70" data-wipe>
+          <div class="media"><div class="media__inner" data-fx="through" style="--depth:9"><div class="fabric"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="900" fill="url(#g-ink)" filter="url(#drape-c)"/></svg></div></div></div>
+        </div>
+        <div class="editorial__copy" data-fx="enter" data-fx-to="0.6">
+          <p class="eyebrow">Atelier — 004</p>
+          <h2 class="display h3" data-split style="margin-top:var(--sp-3)">Made in runs of <em class="serif accent-word">two hundred</em></h2>
+          <p class="lede" style="margin-top:var(--sp-3)">
+            A Velora run closes when the cloth runs out. There is no restock and no
+            markdown cycle. The pattern is retired and the next one takes its place.
+            It is a slower way to build a wardrobe, and a far better one.
+          </p>
+          <div class="stats" style="margin-top:var(--sp-5);grid-template-columns:repeat(2,1fr)">
+            <div class="stat" data-reveal style="--i:2">
+              <b><span data-count="200">200</span></b><span class="meta">Units per run</span>
+            </div>
+            <div class="stat" data-reveal style="--i:3">
+              <b><span data-count="3">3</span></b><span class="meta">Partner ateliers</span>
+            </div>
+          </div>
+          <a class="btn btn--ghost" href="about.html" style="margin-top:var(--sp-4)" data-magnetic="0.28">
+            <span>Inside the atelier</span><span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="section cta" id="join" data-chapter="Join">
+    <div class="bloom" style="width:60vw;height:34vw;left:20vw;top:20%;opacity:.35"></div>
+    <div class="shell" style="position:relative;z-index:1" data-fx="enter" data-fx-to="0.68">
+      <p class="eyebrow eyebrow--plain" style="justify-content:center">Drop 02 — 14 October</p>
+      <h2 class="display h1 cta__title" data-split style="margin-top:var(--sp-3)">Get the <em class="serif accent-word">first</em> look</h2>
+      <p class="lede" style="margin:var(--sp-3) auto 0;text-align:center">
+        One letter per drop. Sizes go first, and subscribers get the run 24 hours early.
+      </p>
+
+      <form class="signup" data-signup novalidate>
+        <label class="sr-only" for="email">Email address</label>
+        <input id="email" name="email" type="email" required placeholder="you@email.com" autocomplete="email">
+        <button type="submit">Join<span aria-hidden="true"> →</span></button>
+      </form>
+      <p class="meta signup__note" style="text-align:center" data-signup-note>No more than twice a month. Unsubscribe in one click.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="shell">
+    <div class="footer__grid">
+      <div class="footer__brandcol">
+        <span class="brand__logo footer__mark" role="img" aria-label="Velora"></span>
+        <p class="lede" style="font-size:var(--step-0);margin-top:var(--sp-2)">
+          Soft architecture for a body in motion. Fourteen pieces a season, made to outlast it.
+        </p>
+        <a class="link-sweep" href="mailto:hello@velora.studio" style="margin-top:var(--sp-3);display:inline-block">hello@velora.studio</a>
+      </div>
+
+      <div class="footer__col">
+        <h4 class="meta">Shop</h4>
+        <ul>
+          <li><a class="footer__link" href="regan.html">Regan</a></li>
+          <li><a class="footer__link" href="lookbook.html">Clothing</a></li>
+          <li><a class="footer__link" href="lookbook.html#shoes">Shoes</a></li>
+          <li><a class="footer__link" href="lookbook.html#watches">Watches</a></li>
+          <li><a class="footer__link" href="lingerie.html">Lingerie</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="meta">House</h4>
+        <ul>
+          <li><a href="about.html">Atelier</a></li>
+          <li><a href="#material">Materials</a></li>
+          <li><a href="about.html">Traceability</a></li>
+          <li><a href="about.html">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="meta">Care</h4>
+        <ul>
+          <li><a href="about.html">Shipping</a></li>
+          <li><a href="about.html">Returns</a></li>
+          <li><a href="about.html">Repairs</a></li>
+          <li><a href="about.html">Size guide</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="meta">Follow</h4>
+        <ul>
+          <li><a href="#main">Instagram</a></li>
+          <li><a href="#main">Pinterest</a></li>
+          <li><a href="#main">Substack</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="signoff" data-fx="enter" data-fx-from="1.0" data-fx-to="0.50">
+      <span class="signoff__logo" role="img" aria-label="Velora"></span>
+      <p class="signoff__line">Timeless style, modern soul</p>
+    </div>
+
+    <div class="footer__legal">
+      <p class="meta">© <span data-year>2026</span> Velora Studio</p>
+      <p class="meta">Mumbai — Porto — Kyoto</p>
+      <p class="meta">Privacy — Terms</p>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

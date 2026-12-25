@@ -1,0 +1,109 @@
+/* ============================================================
+   VELORA — BRAND TOKENS
+   Single source of truth for colour, type, space and motion.
+   Swap the values here to re-skin the entire site.
+   ============================================================ */
+
+:root {
+  /* ---------- COLOUR ---------- *
+   * Taken from the Velora logo: a deep aubergine ground (#49204A) and a
+   * warm camel ink (#C28C6A). The page sits a shade below the logo's own
+   * plum so the mark can be laid on it as a raised surface. */
+  --plum:       #49204A;   /* THE brand plum, straight off the logo  */
+  --ink:        #1E0C1F;   /* base canvas — deepest plum             */
+  --ink-900:    #2A1029;   /* raised surface                         */
+  --ink-800:    #351835;   /* cards, media wells                     */
+  --ink-700:    #4A2449;   /* hairlines on dark                      */
+  --ink-650:    #5E325E;   /* raised hairline / card edge            */
+
+  --bone:       #F4EDE6;   /* primary type on dark / light canvas    */
+  --bone-dim:   #D9CCC0;   /* secondary type                         */
+  --sand:       #A890A2;   /* tertiary type, captions — muted mauve  */
+
+  --linen:      #F0E7DD;   /* light chapter base — warm paper        */
+  --linen-deep: #E2D5C7;   /* light chapter raised surface           */
+
+  --ember:      #C28C6A;   /* THE accent — the logo's camel          */
+  --ember-lit:  #DDA685;   /* accent hover / glow                    */
+  --ember-ink:  #7F5438;   /* the accent on linen — camel fails AA   */
+  --clay:       #8E6349;   /* accent partner for gradients           */
+
+  /* Functional aliases — components reference these, never raw hex */
+  --bg:            var(--ink);
+  --bg-elev:       var(--ink-900);
+  --fg:            var(--bone);
+  --fg-muted:      var(--bone-dim);
+  --fg-subtle:     var(--sand);
+  --accent:        var(--ember);
+  --accent-hover:  var(--ember-lit);
+  --rule:          color-mix(in oklab, var(--bone) 14%, transparent);
+  --rule-strong:   color-mix(in oklab, var(--bone) 28%, transparent);
+
+  /* Inverted section (light editorial chapters) */
+  --bg-invert: var(--linen);
+  --fg-invert: var(--ink);
+
+  /* ---------- TYPE ---------- */
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-serif:   "Instrument Serif", "Times New Roman", serif;
+  --font-body:    "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:    "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Fluid scale — 380px → 1600px viewport */
+  --step--2: clamp(0.69rem, 0.67rem + 0.09vw,  0.75rem);
+  --step--1: clamp(0.80rem, 0.76rem + 0.18vw,  0.92rem);
+  --step-0:  clamp(0.95rem, 0.90rem + 0.24vw,  1.10rem);
+  --step-1:  clamp(1.15rem, 1.05rem + 0.45vw,  1.45rem);
+  --step-2:  clamp(1.45rem, 1.24rem + 0.92vw,  2.10rem);
+  --step-3:  clamp(1.85rem, 1.44rem + 1.78vw,  3.10rem);
+  --step-4:  clamp(2.40rem, 1.62rem + 3.40vw,  4.70rem);
+  --step-5:  clamp(3.10rem, 1.62rem + 6.45vw,  7.60rem);
+  --step-6:  clamp(2.20rem, 0.90rem + 7.2vw,   7.00rem);
+  --step-7:  clamp(1.90rem, 1.05rem + 3.4vw,   4.40rem);  /* pull quote */
+
+  /* ---------- SPACE ---------- */
+  --sp-1: 0.5rem;   --sp-2: 0.875rem; --sp-3: 1.25rem;
+  --sp-4: 2rem;     --sp-5: 3.25rem;  --sp-6: 5rem;
+  --sp-7: 7.5rem;   --sp-8: 11rem;
+  --gutter: clamp(1.15rem, 0.4rem + 3.2vw, 4rem);
+  --maxw: 1560px;
+
+  /* ---------- MOTION ---------- */
+  --ease-out:  cubic-bezier(0.16, 1, 0.30, 1);      /* expo-out — the house curve */
+  --ease-io:   cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-1: 0.32s;  --dur-2: 0.6s;  --dur-3: 0.95s;  --dur-4: 1.4s;  --dur-5: 2s;
+
+  /* ---------- OTHER ---------- */
+  --radius: 2px;          /* near-square: minimal, architectural */
+  --radius-lg: 4px;
+  --nav-h: 76px;
+  --grain-opacity: 0.05;
+  --rail-w: 54px;         /* right-edge chapter rail */
+}
+
+/* Scroll-driven progress values. Registering them makes them real
+   numbers in calc() instead of raw token substitution.
+   --p  is written per element by the engine, so it must not inherit.
+   --q / --e are the eased copies, and they DO inherit so a descendant
+   (a hairline, a caption) can animate off its section's progress.
+   One engine writes these; CSS does the rest. */
+@property --p     { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --pl    { syntax: "<number>"; inherits: true;  initial-value: 0; }
+@property --q     { syntax: "<number>"; inherits: true;  initial-value: 0; }
+@property --e     { syntax: "<number>"; inherits: true;  initial-value: 1; }
+@property --ei    { syntax: "<number>"; inherits: true;  initial-value: 0; }
+@property --n     { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --local { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --vel   { syntax: "<number>"; inherits: true;  initial-value: 0; }
+@property --shift { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --depth { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Hover scale, interpolated on its own so the per-frame parallax write
+   never has to sit behind a transition. */
+@property --hov   { syntax: "<number>"; inherits: false; initial-value: 1; }
+
+/* Honour system + user motion preferences everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0.01s; --dur-2: 0.01s; --dur-3: 0.01s; --dur-4: 0.01s; --dur-5: 0.01s; }
+}
