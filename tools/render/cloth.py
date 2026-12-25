@@ -154,6 +154,8 @@ def compose(garment, parts, bg, out, size=(900, 1170), shadow=0.56, lift=0.0):
     canvas *= (1.0 - np.clip(blur(sil, 2.5) - sil, 0, 1)*0.55)[:, :, None]
 
     seam = alpha(f'{garment}-seam')
+    # Painted in SVG order, so a bezel can sit over a case and a dial over
+    # the bezel without the layers fighting each other.
     for i, (layer, col, mat, drape) in enumerate(parts):
         a = alpha(f'{garment}-{layer}')
         if a.max() < 0.01: continue

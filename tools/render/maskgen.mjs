@@ -13,8 +13,9 @@ const page = (id, layer) => `<!DOCTYPE html><html><head><style>
   /* every layer off, then one back on, filled flat white */
   .gm-b,.gm-a,.gm-l,.gm-s,.gm-btn,.gm-face,.gm-hand{fill:none;stroke:none;filter:none}
   ${layer === 'body'  ? '.gm-b{fill:#fff}.gm-s{stroke:#fff;stroke-width:7;fill:none;stroke-linecap:round}' : ''}
-  ${layer === 'accent'? '.gm-a{fill:#fff}.gm-face{fill:#fff}' : ''}
+  ${layer === 'accent'? '.gm-a{fill:#fff}' : ''}
   ${layer === 'seam'  ? '.gm-l{stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round}.gm-hand{stroke:#fff;stroke-width:2.6;fill:none}' : ''}
+  ${layer === 'face'  ? '.gm-face{fill:#fff}' : ''}
   ${layer === 'stud'  ? '.gm-btn{fill:#fff}' : ''}
 </style></head><body>
   <svg class="defs">${symbols}</svg>
@@ -26,7 +27,7 @@ const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleF
 const OUT = new URL('masks/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
 for (const id of IDS) {
-  for (const layer of ['body', 'accent', 'seam', 'stud']) {
+  for (const layer of ['body', 'accent', 'face', 'seam', 'stud']) {
     const p = await ctx.newPage();
     await p.setContent(page(id, layer), { waitUntil: 'load' });
     await p.screenshot({ path: OUT + `${id}-${layer}.png`, omitBackground: true });
@@ -34,4 +35,4 @@ for (const id of IDS) {
   }
 }
 await b.close();
-console.log(IDS.length + ' garments x 4 layers =', IDS.length * 4, 'masks');
+console.log(IDS.length + ' garments x 5 layers =', IDS.length * 5, 'masks');

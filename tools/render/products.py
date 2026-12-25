@@ -41,9 +41,13 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 os.makedirs(os.path.join(HERE,'build'), exist_ok=True)
 OUT=os.path.abspath(os.path.join(HERE,'..','..','assets','img','shot'))
 os.makedirs(OUT, exist_ok=True)
+FACE = {'watch-bronze': INK, 'watch-bone': (46,40,44), 'watch-mid': (24,32,48)}
+
 for slug, gid, b, bm, a, am, st, dr in P:
     tmp=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build', f'_{slug}.jpg')
-    compose(gid, [('body',b,bm,dr),('accent',a,am,dr),('stud',st,'metal',1.0)], L, tmp)
+    parts=[('body',b,bm,dr), ('accent',a,am,dr),
+           ('face', FACE.get(slug, b), 'metal', 0.3), ('stud',st,'metal',1.0)]
+    compose(gid, parts, L, tmp)
     im=Image.open(tmp).resize((600,780), Image.LANCZOS)
     im.save(f'{OUT}/{slug}.jpg', quality=84, optimize=True, progressive=True)
     print(slug, os.path.getsize(f'{OUT}/{slug}.jpg')//1024, 'KB')
