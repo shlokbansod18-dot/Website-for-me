@@ -47,6 +47,9 @@ export class Smooth {
   /** Subscribe to per-frame scroll updates: fn({ y, velocity, progress }) */
   onFrame(fn) { this._subs.add(fn); return () => this._subs.delete(fn); }
 
+  /** Re-read the document height after something resized the page. */
+  refresh() { this._onResize(); return this; }
+
   scrollTo(y, { immediate = false } = {}) {
     this.target = clamp(y, 0, this.max);
     if (immediate || !this.enabled) {

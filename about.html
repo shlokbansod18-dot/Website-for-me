@@ -9,6 +9,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="VELORA — The Atelier">
 <meta property="og:description" content="How a Velora run is made: five mills, three ateliers, two hundred units, and a pattern that retires when the cloth does.">
+<!-- Everything this site loads is same-origin, so the policy can be tight.
+     The one inline script is pinned by hash; inline styles are allowed
+     because the scroll engine writes custom properties to style attributes.
+     frame-ancestors is header-only, so set X-Frame-Options at the host. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-Wu9F2d0fsKH6WLK6hLUkywOQEilO4eudl0mrb0Pya80='">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0A09'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%23E1542B' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,6 +23,9 @@
 <link rel="stylesheet" href="assets/css/sections.css">
 <link rel="stylesheet" href="assets/css/fabric.css">
 <link rel="modulepreload" href="assets/js/main.js">
+<!-- Set before first paint: every state that only JS can undo
+     (the preloader, the reveal start states) is gated on this. -->
+<script>document.documentElement.classList.add('has-js');</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -119,10 +127,18 @@
   </div>
 </div>
 
-<!-- ============ CURSOR + GRAIN ============ -->
+<!-- ============ CURSOR + GRAIN + READING PROGRESS ============ -->
 <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
 <div class="cursor-dot" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<!-- Chapter index down the right edge, built from the sections that
+     carry data-chapter. -->
+<nav class="rail" aria-label="Chapters" hidden>
+  <p class="chapter-index" data-chapter-index aria-hidden="true"></p>
+  <span class="rail__ticks" data-rail></span>
+</nav>
 
 <!-- ============ NAV ============ -->
 <header class="nav">
@@ -135,14 +151,15 @@
     </a>
 
     <nav class="nav__links" aria-label="Primary">
-      <a class="nav__link" href="#collection">Collection</a>
+      <a class="nav__link" href="index.html#collection">Collection</a>
+      <a class="nav__link" href="index.html#craft">The Cut</a>
       <a class="nav__link" href="lookbook.html">Lookbook</a>
-      <a class="nav__link" href="#material">Material</a>
+      <a class="nav__link" href="index.html#material">Material</a>
       <a class="nav__link" href="about.html" aria-current="page">Atelier</a>
     </nav>
 
     <div class="nav__actions">
-      <a class="btn btn--ghost" href="#collection" data-magnetic="0.28">
+      <a class="btn btn--ghost" href="index.html#collection" data-magnetic="0.28">
         <span>Shop SS26</span><span class="btn__arrow" aria-hidden="true">→</span>
       </a>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
@@ -154,11 +171,12 @@
 
 <div class="menu" id="menu">
   <ul class="menu__list">
-    <li class="menu__item"><a href="#collection">Collection</a></li>
+    <li class="menu__item"><a href="index.html#collection">Collection</a></li>
+    <li class="menu__item"><a href="index.html#craft">The Cut</a></li>
     <li class="menu__item"><a href="lookbook.html">Lookbook</a></li>
-    <li class="menu__item"><a href="#material">Material</a></li>
+    <li class="menu__item"><a href="index.html#material">Material</a></li>
     <li class="menu__item"><a href="about.html" aria-current="page">Atelier</a></li>
-    <li class="menu__item"><a href="#journal">Journal</a></li>
+    <li class="menu__item"><a href="index.html#journal">Journal</a></li>
   </ul>
   <div class="menu__foot">
     <p class="meta">Mumbai — Porto — Kyoto</p>
@@ -170,10 +188,10 @@
 <main id="main">
 
   <!-- ============ PAGE HEAD ============ -->
-  <section class="pagehead">
+  <section class="pagehead" id="top" data-chapter="Opening">
     <div class="bloom" style="width:48vw;height:30vw;left:-6vw;top:-4%;opacity:.30"></div>
-    <div class="shell" style="position:relative;z-index:1">
-      <p class="eyebrow" data-reveal>The Atelier — since 2019</p>
+    <div class="shell" style="position:relative;z-index:1" data-fx="enter" data-fx-to="0.78">
+      <p class="eyebrow">The Atelier — since 2019</p>
       <h1 class="display h1 pagehead__title" data-lines style="margin-top:var(--sp-3)">
         <span class="rv-line"><span class="rv-inner" style="--i:0">A run closes</span></span>
         <span class="rv-line"><span class="rv-inner" style="--i:1">when the cloth</span></span>
@@ -199,7 +217,7 @@
   </div>
 
   <!-- ============ PROCESS ============ -->
-  <section class="section">
+  <section class="section" id="process" data-chapter="Process">
     <div class="shell">
       <div class="section-head">
         <div>
@@ -210,27 +228,27 @@
       </div>
 
       <div class="steps">
-        <article class="step" data-reveal>
+        <article class="step" data-fx="enter">
           <span class="step__num">01</span>
           <h3 class="step__title">Cloth first</h3>
           <p class="step__body">We buy the cloth before there is a pattern. Five mills, the same five every season, and whatever they can spin that year sets the size of the run.</p>
         </article>
-        <article class="step" data-reveal style="--i:1">
+        <article class="step" data-fx="enter" style="--i:1">
           <span class="step__num">02</span>
           <h3 class="step__title">Drape on the stand</h3>
-          <p class="step__body">Every piece is draped on a half-scale stand before it is drawn. If the cloth will not hold the line on the stand, the line changes — not the cloth.</p>
+          <p class="step__body">Every piece is draped on a half-scale stand before it is drawn. If the cloth will not hold the line on the stand, the line changes. Never the cloth.</p>
         </article>
-        <article class="step" data-reveal style="--i:2">
+        <article class="step" data-fx="enter" style="--i:2">
           <span class="step__num">03</span>
           <h3 class="step__title">Three toiles</h3>
           <p class="step__body">Three fittings on three different bodies. A piece that only works on one of them does not go into the run.</p>
         </article>
-        <article class="step" data-reveal style="--i:3">
+        <article class="step" data-fx="enter" style="--i:3">
           <span class="step__num">04</span>
           <h3 class="step__title">Cut in one place</h3>
           <p class="step__body">The whole run is cut and sewn in a single atelier so the hand stays consistent from the first unit to the two-hundredth.</p>
         </article>
-        <article class="step" data-reveal style="--i:4">
+        <article class="step" data-fx="enter" style="--i:4">
           <span class="step__num">05</span>
           <h3 class="step__title">Retire the pattern</h3>
           <p class="step__body">When the cloth is gone the pattern is archived and never re-cut. It is the only way we know to keep a limited run honest.</p>
@@ -240,7 +258,7 @@
   </section>
 
   <!-- ============ ATELIERS ============ -->
-  <section class="section">
+  <section class="section" id="partners" data-chapter="Partners">
     <div class="shell">
       <div class="section-head">
         <div>
@@ -251,20 +269,20 @@
       </div>
 
       <div class="places">
-        <article class="place" data-reveal>
-          <div class="media" data-media-in><div class="media__inner" data-parallax="8">
+        <article class="place" data-fx="enter">
+          <div class="media" data-media-in><div class="media__inner" data-fx="through" style="--depth:8">
             <div class="fabric"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="920" fill="url(#g-clay)" filter="url(#drape-a)"/></svg></div>
           </div></div>
           <div class="place__meta"><span class="product__name">Mumbai</span><span class="meta">Studio · Pattern</span></div>
         </article>
-        <article class="place" data-reveal style="--i:1">
-          <div class="media" data-media-in><div class="media__inner" data-parallax="11">
+        <article class="place" data-fx="enter" style="--i:1">
+          <div class="media" data-media-in><div class="media__inner" data-fx="through" style="--depth:11">
             <div class="fabric"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="920" fill="url(#g-ash)" filter="url(#drape-b)"/></svg></div>
           </div></div>
           <div class="place__meta"><span class="product__name">Porto</span><span class="meta">Cut · Make</span></div>
         </article>
-        <article class="place" data-reveal style="--i:2">
-          <div class="media" data-media-in><div class="media__inner" data-parallax="9">
+        <article class="place" data-fx="enter" style="--i:2">
+          <div class="media" data-media-in><div class="media__inner" data-fx="through" style="--depth:9">
             <div class="fabric"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="920" fill="url(#g-ember)" filter="url(#drape-c)"/></svg></div>
           </div></div>
           <div class="place__meta"><span class="product__name">Kyoto</span><span class="meta">Dye · Finish</span></div>
@@ -274,36 +292,36 @@
   </section>
 
   <!-- ============ VALUES ============ -->
-  <section class="section">
+  <section class="section" id="position" data-chapter="Position">
     <div class="shell">
       <p class="eyebrow" data-reveal>Position — 003</p>
       <h2 class="display h3" data-split style="margin-top:var(--sp-3);margin-bottom:var(--sp-5)">What we will not <em class="serif accent-word">do</em></h2>
       <div class="values">
-        <article class="value" data-reveal>
+        <article class="value" data-fx="enter">
           <h3>No virgin synthetics</h3>
           <p>Not in the shell, not in the lining, not in the thread. Recycled cupro is as far as we go, and we say so on the label.</p>
         </article>
-        <article class="value" data-reveal style="--i:1">
+        <article class="value" data-fx="enter" style="--i:1">
           <h3>No markdown cycle</h3>
           <p>A run is priced once. If it sells out in a week it sold out; if it takes a year, it takes a year. Nothing goes to a discount rail.</p>
         </article>
-        <article class="value" data-reveal style="--i:2">
+        <article class="value" data-fx="enter" style="--i:2">
           <h3>No mid-season filler</h3>
           <p>Fourteen pieces, twice a year. Anything that exists only to fill a gap in the calendar does not get made.</p>
         </article>
       </div>
 
       <div class="stats" style="margin-top:var(--sp-6)">
-        <div class="stat" data-reveal><b><span data-count="14">0</span></b><span class="meta">Pieces per season</span></div>
-        <div class="stat" data-reveal style="--i:1"><b><span data-count="200">0</span></b><span class="meta">Units per run</span></div>
-        <div class="stat" data-reveal style="--i:2"><b><span data-count="92">0</span>%</b><span class="meta">Traceable fibre</span></div>
-        <div class="stat" data-reveal style="--i:3"><b><span data-count="5">0</span></b><span class="meta">Mills, unchanged</span></div>
+        <div class="stat" data-reveal><b><span data-count="14">14</span></b><span class="meta">Pieces per season</span></div>
+        <div class="stat" data-reveal style="--i:1"><b><span data-count="200">200</span></b><span class="meta">Units per run</span></div>
+        <div class="stat" data-reveal style="--i:2"><b><span data-count="92">92</span>%</b><span class="meta">Traceable fibre</span></div>
+        <div class="stat" data-reveal style="--i:3"><b><span data-count="5">5</span></b><span class="meta">Mills, unchanged</span></div>
       </div>
     </div>
   </section>
 
   <!-- ============ CTA ============ -->
-  <section class="section cta">
+  <section class="section cta" id="join" data-chapter="Join">
     <div class="bloom" style="width:56vw;height:30vw;left:22vw;top:18%;opacity:.32"></div>
     <div class="shell" style="position:relative;z-index:1">
       <p class="eyebrow eyebrow--plain" data-reveal style="justify-content:center">Say hello</p>
@@ -339,17 +357,17 @@
       <div class="footer__col">
         <h4 class="meta">Shop</h4>
         <ul>
-          <li><a href="#collection">SS26 Collection</a></li>
+          <li><a href="index.html#collection">SS26 Collection</a></li>
           <li><a href="lookbook.html">Lookbook</a></li>
-          <li><a href="#collection">Outerwear</a></li>
-          <li><a href="#collection">Archive</a></li>
+          <li><a href="index.html#collection">Outerwear</a></li>
+          <li><a href="index.html#collection">Archive</a></li>
         </ul>
       </div>
       <div class="footer__col">
         <h4 class="meta">House</h4>
         <ul>
           <li><a href="about.html">Atelier</a></li>
-          <li><a href="#material">Materials</a></li>
+          <li><a href="index.html#material">Materials</a></li>
           <li><a href="about.html">Traceability</a></li>
           <li><a href="about.html">Careers</a></li>
         </ul>

@@ -3,6 +3,7 @@
    ============================================================ */
 
 import { Smooth } from './smooth.js';
+import { initScrollFx } from './scrollfx.js';
 import {
   splitText, observeReveals, initCursor, initMagnetic, initScrollEffects,
   initNav, initMarquees, runPreloader, initSignup, initFilters, reduced
@@ -17,6 +18,13 @@ initMagnetic();
 initMarquees();
 initNav(smooth);
 initScrollEffects(smooth);
+
+// The scroll-driven layer is gated behind .has-fx so that, with no JS or
+// with reduced motion, none of its CSS applies and the page is simply a
+// finished, static document.
+if (!reduced()) document.documentElement.classList.add('has-fx');
+initScrollFx(smooth, { reduced: reduced() });
+
 initSignup();
 initFilters();
 runPreloader();

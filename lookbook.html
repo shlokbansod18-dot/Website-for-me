@@ -9,6 +9,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="VELORA — Lookbook SS26">
 <meta property="og:description" content="The SS26 lookbook: fourteen pieces shot over two mornings in Porto, no steaming and no retouching of the fall of the cloth.">
+<!-- Everything this site loads is same-origin, so the policy can be tight.
+     The one inline script is pinned by hash; inline styles are allowed
+     because the scroll engine writes custom properties to style attributes.
+     frame-ancestors is header-only, so set X-Frame-Options at the host. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-Wu9F2d0fsKH6WLK6hLUkywOQEilO4eudl0mrb0Pya80='">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0A09'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%23E1542B' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,6 +23,9 @@
 <link rel="stylesheet" href="assets/css/sections.css">
 <link rel="stylesheet" href="assets/css/fabric.css">
 <link rel="modulepreload" href="assets/js/main.js">
+<!-- Set before first paint: every state that only JS can undo
+     (the preloader, the reveal start states) is gated on this. -->
+<script>document.documentElement.classList.add('has-js');</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -119,10 +127,18 @@
   </div>
 </div>
 
-<!-- ============ CURSOR + GRAIN ============ -->
+<!-- ============ CURSOR + GRAIN + READING PROGRESS ============ -->
 <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
 <div class="cursor-dot" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<!-- Chapter index down the right edge, built from the sections that
+     carry data-chapter. -->
+<nav class="rail" aria-label="Chapters" hidden>
+  <p class="chapter-index" data-chapter-index aria-hidden="true"></p>
+  <span class="rail__ticks" data-rail></span>
+</nav>
 
 <!-- ============ NAV ============ -->
 <header class="nav">
@@ -135,14 +151,15 @@
     </a>
 
     <nav class="nav__links" aria-label="Primary">
-      <a class="nav__link" href="#collection">Collection</a>
+      <a class="nav__link" href="index.html#collection">Collection</a>
+      <a class="nav__link" href="index.html#craft">The Cut</a>
       <a class="nav__link" href="lookbook.html" aria-current="page">Lookbook</a>
-      <a class="nav__link" href="#material">Material</a>
+      <a class="nav__link" href="index.html#material">Material</a>
       <a class="nav__link" href="about.html">Atelier</a>
     </nav>
 
     <div class="nav__actions">
-      <a class="btn btn--ghost" href="#collection" data-magnetic="0.28">
+      <a class="btn btn--ghost" href="index.html#collection" data-magnetic="0.28">
         <span>Shop SS26</span><span class="btn__arrow" aria-hidden="true">→</span>
       </a>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
@@ -154,11 +171,12 @@
 
 <div class="menu" id="menu">
   <ul class="menu__list">
-    <li class="menu__item"><a href="#collection">Collection</a></li>
+    <li class="menu__item"><a href="index.html#collection">Collection</a></li>
+    <li class="menu__item"><a href="index.html#craft">The Cut</a></li>
     <li class="menu__item"><a href="lookbook.html" aria-current="page">Lookbook</a></li>
-    <li class="menu__item"><a href="#material">Material</a></li>
+    <li class="menu__item"><a href="index.html#material">Material</a></li>
     <li class="menu__item"><a href="about.html">Atelier</a></li>
-    <li class="menu__item"><a href="#journal">Journal</a></li>
+    <li class="menu__item"><a href="index.html#journal">Journal</a></li>
   </ul>
   <div class="menu__foot">
     <p class="meta">Mumbai — Porto — Kyoto</p>
@@ -170,10 +188,10 @@
 <main id="main">
 
   <!-- ============ PAGE HEAD ============ -->
-  <section class="pagehead">
+  <section class="pagehead" id="top" data-chapter="Opening">
     <div class="bloom" style="width:52vw;height:32vw;left:32vw;top:-8%;opacity:.28"></div>
-    <div class="shell" style="position:relative;z-index:1">
-      <p class="eyebrow" data-reveal>Lookbook — Spring / Summer 26</p>
+    <div class="shell" style="position:relative;z-index:1" data-fx="enter" data-fx-to="0.78">
+      <p class="eyebrow">Lookbook — Spring / Summer 26</p>
       <h1 class="display h1 pagehead__title" data-lines style="margin-top:var(--sp-3)">
         <span class="rv-line"><span class="rv-inner" style="--i:0">Cloth in</span></span>
         <span class="rv-line"><span class="rv-inner" style="--i:1"><em class="serif accent-word">daylight</em></span></span>
@@ -182,7 +200,7 @@
         <p class="lede" data-reveal style="--i:1">
           Fourteen pieces, shot over two mornings in Porto on the same north-facing
           wall. Nothing steamed, nothing pinned, and no retouching of the way the
-          cloth falls — a Velora garment is only as good as its drape at rest.
+          cloth falls. A Velora garment is only as good as its drape at rest.
         </p>
       </div>
       <div class="filters" role="group" aria-label="Filter looks" data-filters style="margin-top:var(--sp-4)">
@@ -205,12 +223,12 @@
   </div>
 
   <!-- ============ PLATES ============ -->
-  <section class="section">
+  <section class="section" id="plates" data-chapter="Plates">
     <div class="shell">
       <div class="plates">
 
-        <figure class="plate plate--a" data-cat="outerwear" data-clip>
-          <div class="media"><div class="media__inner" data-parallax="8">
+        <figure class="plate plate--a" data-cat="outerwear" data-fx="enter" data-fx-to="0.70" data-wipe>
+          <div class="media"><div class="media__inner" data-fx="through" style="--depth:8">
             <div class="fabric"><svg viewBox="0 0 640 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-300" y="-300" width="1240" height="1400" fill="url(#g-ember)" filter="url(#drape-a)"/></svg></div>
           </div></div>
           <figcaption class="plate__cap">
@@ -219,8 +237,8 @@
           </figcaption>
         </figure>
 
-        <figure class="plate plate--b" data-cat="dresses" data-clip>
-          <div class="media"><div class="media__inner" data-parallax="12">
+        <figure class="plate plate--b" data-cat="dresses" data-fx="enter" data-fx-to="0.70" data-wipe>
+          <div class="media"><div class="media__inner" data-fx="through" style="--depth:12">
             <div class="fabric"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="900" fill="url(#g-bone)" filter="url(#drape-b)"/></svg></div>
           </div></div>
           <figcaption class="plate__cap">
@@ -229,8 +247,8 @@
           </figcaption>
         </figure>
 
-        <figure class="plate plate--d" data-cat="outerwear" data-clip>
-          <div class="media"><div class="media__inner" data-parallax="6">
+        <figure class="plate plate--d" data-cat="outerwear" data-fx="enter" data-fx-to="0.70" data-wipe>
+          <div class="media"><div class="media__inner" data-fx="through" style="--depth:6">
             <div class="fabric"><svg viewBox="0 0 900 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" y="-300" width="1700" height="1100" fill="url(#g-ink)" filter="url(#drape-d)"/></svg></div>
           </div></div>
           <figcaption class="plate__cap">
@@ -239,8 +257,8 @@
           </figcaption>
         </figure>
 
-        <figure class="plate plate--c" data-cat="shirting" data-clip>
-          <div class="media"><div class="media__inner" data-parallax="10">
+        <figure class="plate plate--c" data-cat="shirting" data-fx="enter" data-fx-to="0.70" data-wipe>
+          <div class="media"><div class="media__inner" data-fx="through" style="--depth:10">
             <div class="fabric"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="900" fill="url(#g-ash)" filter="url(#drape-c)"/></svg></div>
           </div></div>
           <figcaption class="plate__cap">
@@ -249,8 +267,8 @@
           </figcaption>
         </figure>
 
-        <figure class="plate plate--f" data-cat="trousers" data-clip>
-          <div class="media"><div class="media__inner" data-parallax="9">
+        <figure class="plate plate--f" data-cat="trousers" data-fx="enter" data-fx-to="0.70" data-wipe>
+          <div class="media"><div class="media__inner" data-fx="through" style="--depth:9">
             <div class="fabric"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="900" fill="url(#g-clay)" filter="url(#drape-a)"/></svg></div>
           </div></div>
           <figcaption class="plate__cap">
@@ -259,8 +277,8 @@
           </figcaption>
         </figure>
 
-        <figure class="plate plate--wide" data-cat="dresses" data-clip>
-          <div class="media"><div class="media__inner" data-parallax="5">
+        <figure class="plate plate--wide" data-cat="dresses" data-fx="enter" data-fx-to="0.70" data-wipe>
+          <div class="media"><div class="media__inner" data-fx="through" style="--depth:5">
             <div class="fabric"><svg viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-500" y="-400" width="2200" height="1500" fill="url(#g-clay)" filter="url(#drape-b)"/></svg></div>
           </div></div>
           <figcaption class="plate__cap">
@@ -271,13 +289,13 @@
 
       </div>
       <p class="meta" data-filter-empty hidden style="padding-top:var(--sp-5);text-align:center">
-        No looks in this category yet — the run is still on the table.
+        No looks in this category yet. That run is still on the table.
       </p>
     </div>
   </section>
 
   <!-- ============ CTA ============ -->
-  <section class="section cta">
+  <section class="section cta" id="join" data-chapter="Join">
     <div class="bloom" style="width:56vw;height:30vw;left:22vw;top:18%;opacity:.32"></div>
     <div class="shell" style="position:relative;z-index:1">
       <p class="eyebrow eyebrow--plain" data-reveal style="justify-content:center">Drop 02 — 14 October</p>
@@ -309,17 +327,17 @@
       <div class="footer__col">
         <h4 class="meta">Shop</h4>
         <ul>
-          <li><a href="#collection">SS26 Collection</a></li>
+          <li><a href="index.html#collection">SS26 Collection</a></li>
           <li><a href="lookbook.html">Lookbook</a></li>
-          <li><a href="#collection">Outerwear</a></li>
-          <li><a href="#collection">Archive</a></li>
+          <li><a href="index.html#collection">Outerwear</a></li>
+          <li><a href="index.html#collection">Archive</a></li>
         </ul>
       </div>
       <div class="footer__col">
         <h4 class="meta">House</h4>
         <ul>
           <li><a href="about.html">Atelier</a></li>
-          <li><a href="#material">Materials</a></li>
+          <li><a href="index.html#material">Materials</a></li>
           <li><a href="about.html">Traceability</a></li>
           <li><a href="about.html">Careers</a></li>
         </ul>

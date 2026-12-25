@@ -68,7 +68,7 @@ export function splitText(root = document) {
 /* ---------- REVEAL ON ENTER -------------------------------- */
 export function observeReveals(root = document) {
   const targets = root.querySelectorAll(
-    '[data-reveal], [data-split], [data-lines], [data-clip], [data-media-in], [data-draw], [data-count], .footer__wordmark'
+    '[data-reveal], [data-split], [data-lines], [data-media-in], [data-count], .footer__wordmark'
   );
   if (!('IntersectionObserver' in window)) {
     targets.forEach((t) => t.classList.add('is-in'));
@@ -186,34 +186,46 @@ export function initMagnetic() {
 }
 
 /* ---------- SCROLL-DRIVEN EFFECTS -------------------------- *
-   Parallax, the pinned horizontal gallery and the manifesto
-   word-dimming all read from one rAF pass fed by Smooth.      */
+   The pinned horizontal gallery and the manifesto word-dimming.
+   Parallax, arrivals and the hero exit live in scrollfx.js, which
+   hands CSS a progress number instead of writing transforms here.  */
 export function initScrollEffects(smooth) {
-  const parallax = [...document.querySelectorAll('[data-parallax]')];
   const hscrolls = [...document.querySelectorAll('[data-hscroll]')];
   const manifesto = document.querySelector('[data-manifesto]');
   const words = manifesto ? [...manifesto.querySelectorAll('.word')] : [];
-  const bar = document.querySelector('[data-progress]');
   const still = reduced();
 
-  words.forEach((w) => w.classList.add('is-dim'));
+  // Reduced motion keeps the pinned gallery working — it is the only way
+  // to reach those plates — but every word starts lit, so no text is
+  // dimmed waiting on a scroll the reader may not want to make.
+  if (!still) words.forEach((w) => w.classList.add('is-dim'));
 
-  const update = ({ progress }) => {
+  // Below this width the gallery is a swipe strip, not a pinned scrub.
+  const pinned = window.matchMedia('(min-width: 761px)');
+
+  // Give each pinned section exactly the scroll its track needs: one pixel
+  // down per pixel across. Guessing the height in CSS either strands the
+  // last plate or leaves dead scroll at the end.
+  const fit = () => {
+    hscrolls.forEach((sec) => {
+      const track = sec.querySelector('[data-hscroll-track]');
+      if (!track) return;
+      if (!pinned.matches) { sec.style.height = ''; track.style.transform = ''; return; }
+      const travel = Math.max(0, track.scrollWidth - sec.clientWidth);
+      sec.style.height = `${Math.round(travel + window.innerHeight)}px`;
+    });
+    // The page just got taller or shorter; the scroller has to know.
+    smooth.refresh?.();
+  };
+  fit();
+  window.addEventListener('resize', fit, { passive: true });
+  // Web fonts land after first layout and change how wide the track is.
+  document.fonts?.ready.then(fit).catch(() => {});
+
+  const update = () => {
     const vh = window.innerHeight;
 
-    if (bar) bar.style.transform = `scaleX(${progress})`;
-
-    if (!still) {
-      parallax.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) return;
-        const amt = parseFloat(el.dataset.parallax) || 12;
-        const centre = (r.top + r.height / 2 - vh / 2) / vh;   // -1 … 1
-        el.style.transform = `translate3d(0, ${(-centre * amt).toFixed(2)}%, 0)`;
-      });
-    }
-
-    hscrolls.forEach((sec) => {
+    if (pinned.matches) hscrolls.forEach((sec) => {
       const track = sec.querySelector('[data-hscroll-track]');
       const fill = sec.querySelector('[data-hscroll-fill]');
       if (!track) return;
@@ -225,7 +237,7 @@ export function initScrollEffects(smooth) {
       if (fill) fill.style.transform = `scaleX(${p.toFixed(3)})`;
     });
 
-    if (words.length) {
+    if (words.length && !still) {
       const r = manifesto.getBoundingClientRect();
       const p = clamp((vh * 0.82 - r.top) / (r.height + vh * 0.18), 0, 1);
       const lit = Math.round(p * words.length * 1.25);
@@ -234,7 +246,7 @@ export function initScrollEffects(smooth) {
   };
 
   smooth.onFrame(update);
-  update({ progress: 0 });
+  update();
 }
 
 /* ---------- NAVIGATION ------------------------------------- */
@@ -354,7 +366,7 @@ export function initSignup() {
       const note = form.parentElement.querySelector('[data-signup-note]');
       if (!input?.value) return;
       form.classList.add('is-sent');
-      if (note) note.textContent = `Welcome to the list — confirmation sent to ${input.value}.`;
+      if (note) note.textContent = `Welcome to the list. Confirmation sent to ${input.value}.`;
       input.value = '';
       input.blur();
     });

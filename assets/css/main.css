@@ -1,9 +1,10 @@
 /* ============================================================
    VELORA — CORE STYLESHEET
-   1. Reset & base      5. Navigation
-   2. Typography        6. Buttons & links
-   3. Layout            7. Motion primitives
-   4. Atmosphere        8. Preloader & cursor
+   1. Reset & base        6. Buttons & links
+   2. Typography          7. Motion primitives
+   3. Layout              8. Scroll-driven motion
+   4. Atmosphere          9. Chapter rail & progress
+   5. Navigation         10. Preloader & cursor
    ============================================================ */
 
 /* ---------- 1. RESET & BASE ---------- */
@@ -21,7 +22,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--step-0);
   font-weight: 380;
-  line-height: 1.55;
+  line-height: 1.58;
   letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -100,12 +101,13 @@ ul, ol { list-style: none; }
 .eyebrow::before {
   content: ""; width: 1.75rem; height: 1px;
   background: var(--accent); flex: none;
+  transform-origin: left;
 }
 .eyebrow--plain::before { display: none; }
 
 .lede {
   font-size: var(--step-1);
-  line-height: 1.45;
+  line-height: 1.48;
   color: var(--fg-muted);
   max-width: 46ch;
   font-weight: 350;
@@ -118,15 +120,41 @@ ul, ol { list-style: none; }
   color: var(--fg-subtle);
 }
 
+/* A single large serif moment per page. Breaks the uppercase display
+   rhythm, which is what keeps the uppercase from reading as shouting. */
+.quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--step-7);
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  /* The measure belongs here, not on the wrapper: ch resolves against the
+     element's own font, and the wrapper's is body-sized. */
+  max-width: 19ch;
+  margin-inline: auto;
+}
+.quote__mark { color: var(--accent); font-style: normal; }
+
 /* ---------- 3. LAYOUT ---------- */
 .shell { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
-.section { position: relative; padding-block: clamp(4.5rem, 9vw, 11rem); }
+
+.section { position: relative; padding-block: clamp(5rem, 10vw, 12.5rem); }
 .section--flush { padding-block: 0; }
+
+/* Light chapter. Tonal breaks are what stop a dark page reading as a
+   default rather than a decision. */
 .section--invert { background: var(--bg-invert); color: var(--fg-invert); }
-.section--invert .eyebrow { color: color-mix(in oklab, var(--ink) 55%, transparent); }
-.section--invert .lede,
+.section--invert {
+  --fg: var(--ink);
+  --fg-muted: color-mix(in oklab, var(--ink) 74%, transparent);
+  --fg-subtle: color-mix(in oklab, var(--ink) 52%, transparent);
+  --rule: color-mix(in oklab, var(--ink) 16%, transparent);
+  --rule-strong: color-mix(in oklab, var(--ink) 34%, transparent);
+  --bg-elev: var(--linen-deep);
+}
 .section--invert .serif { color: color-mix(in oklab, var(--ink) 72%, transparent); }
-.section--invert .meta { color: color-mix(in oklab, var(--ink) 55%, transparent); }
 
 .grid { display: grid; gap: var(--gutter); grid-template-columns: repeat(12, 1fr); }
 .rule { height: 1px; background: var(--rule); border: 0; }
@@ -134,7 +162,25 @@ ul, ol { list-style: none; }
 .section-head {
   display: flex; flex-wrap: wrap; align-items: flex-end;
   justify-content: space-between; gap: var(--sp-4);
-  margin-bottom: clamp(2.5rem, 5vw, 5rem);
+  margin-bottom: clamp(2.5rem, 5vw, 5.5rem);
+}
+
+/* Hairline chapter divider that draws itself across the page */
+.divider {
+  position: relative; height: 1px; background: var(--rule);
+  margin-inline: var(--gutter);
+}
+/* --e, not --p: a pseudo-element inherits only inheriting custom
+   properties, and --p is deliberately per-element. */
+.divider::after {
+  content: ""; position: absolute; inset: 0;
+  background: var(--accent); transform-origin: left;
+  transform: scaleX(var(--e, 1));
+}
+.divider__label {
+  position: absolute; left: 0; top: 1.1rem;
+  font-family: var(--font-mono); font-size: var(--step--2);
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--fg-subtle);
 }
 
 /* ---------- 4. ATMOSPHERE ---------- */
@@ -168,15 +214,32 @@ ul, ol { list-style: none; }
   display: flex; align-items: center;
   transition: transform var(--dur-2) var(--ease-out),
               background-color var(--dur-2) var(--ease-out),
-              backdrop-filter var(--dur-2) var(--ease-out);
+              backdrop-filter var(--dur-2) var(--ease-out),
+              height var(--dur-2) var(--ease-out);
 }
 .nav.is-stuck {
-  background: color-mix(in oklab, var(--ink) 72%, transparent);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  background: color-mix(in oklab, var(--ink) 68%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
   border-bottom: 1px solid var(--rule);
 }
 .nav.is-hidden { transform: translateY(-101%); }
+
+/* Over the light chapter the bar flips to ink-on-paper. A translucent
+   dark bar there reads as a smudge; this reads as design. */
+.nav.is-light { color: var(--ink); }
+.nav.is-light.is-stuck {
+  background: color-mix(in oklab, var(--linen) 74%, transparent);
+  border-bottom-color: color-mix(in oklab, var(--ink) 16%, transparent);
+}
+.nav.is-light .nav__link { color: color-mix(in oklab, var(--ink) 62%, transparent); }
+.nav.is-light .nav__link:hover,
+.nav.is-light .nav__link[aria-current="page"] { color: var(--ink); }
+.nav.is-light .btn--ghost { --btn-fg: var(--ink); border-color: color-mix(in oklab, var(--ink) 30%, transparent); }
+.nav.is-light .btn--ghost:hover { color: var(--linen); }
+.nav.is-light .nav__toggle span,
+.nav.is-light .nav__toggle span::before,
+.nav.is-light .nav__toggle span::after { background: var(--ink); }
 
 .nav__inner {
   width: 100%; max-width: var(--maxw); margin-inline: auto;
@@ -265,7 +328,7 @@ ul, ol { list-style: none; }
 .btn {
   --btn-fg: var(--ink); --btn-bg: var(--bone);
   position: relative; display: inline-flex; align-items: center; gap: 0.7rem;
-  padding: 1rem 1.75rem;
+  padding: 1.05rem 1.85rem;
   font-family: var(--font-mono); font-size: var(--step--2);
   letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--btn-fg); background: var(--btn-bg);
@@ -294,6 +357,7 @@ ul, ol { list-style: none; }
   border: 1px solid var(--rule-strong);
 }
 .btn--ghost:hover { color: var(--bone); }
+.section--invert .btn--ghost:hover { color: var(--linen); }
 
 /* Underline-sweep text link */
 .link-sweep {
@@ -310,49 +374,188 @@ ul, ol { list-style: none; }
 .link-sweep:hover::after { transform: scaleX(0); transform-origin: left; }
 
 /* ---------- 7. MOTION PRIMITIVES ---------- */
-/* Mask-reveal lines: JS wraps each line/word in .rv-line > .rv-inner */
-.rv-line { display: block; overflow: hidden; }
-.rv-inner {
-  display: inline-block;
+/* Mask-reveal lines: JS wraps each line/word in .rv-line > .rv-inner.
+   Word masks are inline-block so a heading still wraps where the measure
+   says it should; only hand-authored lines (data-lines) break every time.
+   The padding/negative-margin pair gives descenders and italic overhangs
+   room inside the mask without adding height to the line. */
+.rv-line {
+  display: inline-block; overflow: hidden; vertical-align: top;
+  padding-bottom: 0.16em; margin-bottom: -0.16em;
+}
+.rv-inner { display: inline-block; }
+[data-lines] > .rv-line { display: block; }
+.has-js .rv-inner {
   transform: translateY(110%) rotate(2.5deg);
   opacity: 0;
   transition: transform var(--dur-4) var(--ease-out), opacity var(--dur-3) var(--ease-out);
   transition-delay: calc(var(--i, 0) * 60ms);
 }
-.is-in .rv-inner, .rv-line.is-in .rv-inner { transform: translateY(0) rotate(0); opacity: 1; }
+.has-js .is-in .rv-inner,
+.has-js .rv-line.is-in .rv-inner { transform: translateY(0) rotate(0); opacity: 1; }
 
 /* Generic fade-rise */
-[data-reveal] {
+.has-js [data-reveal] {
   opacity: 0; transform: translateY(34px);
   transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
   transition-delay: calc(var(--i, 0) * 90ms);
 }
-[data-reveal].is-in { opacity: 1; transform: none; }
+.has-js [data-reveal].is-in { opacity: 1; transform: none; }
 
-/* Clip-wipe for media */
-[data-clip] { clip-path: inset(0 0 100% 0); transition: clip-path var(--dur-4) var(--ease-io); }
-[data-clip].is-in { clip-path: inset(0 0 0 0); }
+/* Clip-wipe for media. Driven by the scroll engine, never by an observer:
+   a fully clipped element has zero intersection area, so an observer
+   watching for it to appear would wait on a reveal only it can trigger. */
+/* The wipe is the whole entrance for these, so it replaces the rise. */
+.has-fx [data-fx][data-wipe] {
+  clip-path: inset(0 0 calc((1 - var(--e, 1)) * 100%) 0);
+  opacity: 1;
+  transform: none;
+}
 
-/* Scale-settle for media */
-[data-media-in] > * { transform: scale(1.18); transition: transform 1.6s var(--ease-out); }
-[data-media-in].is-in > * { transform: scale(1); }
+/* Scale-settle for media. Expressed as --hov so it rides inside the one
+   transform the media already owns, instead of fighting the parallax. */
+.has-js [data-media-in]:not(.is-in) .media__inner { --hov: 1.18; }
 
-/* Line that draws itself */
-[data-draw] { transform: scaleX(0); transform-origin: left; transition: transform var(--dur-4) var(--ease-io); }
-[data-draw].is-in { transform: scaleX(1); }
+/* ---------- 8. SCROLL-DRIVEN MOTION ----------
+   Everything here is gated behind .has-fx, a class the engine adds once
+   it is actually running. Without JS — or with reduced motion — none of
+   these rules apply and the content simply sits there, fully visible. */
+.has-fx [data-fx] {
+  /* Three shaped copies of the raw progress, all inheriting so a
+     descendant can animate off its section without its own listener:
+       --pl  linear, for anything that must stay even (stack windows)
+       --e   expo-out, the house curve — fast, then settles (arrivals)
+       --ei  quad-in — holds, then leaves (departures, the hero exit) */
+  --pl: var(--p);
+  --q: calc(1 - var(--p));
+  --e: calc(1 - var(--q) * var(--q) * var(--q));
+  --ei: calc(var(--p) * var(--p));
+}
+
+/* Continuous arrival: composed by scroll position, not switched on. */
+.has-fx [data-fx="enter"] {
+  opacity: var(--e);
+  transform: translate3d(0, calc((1 - var(--e)) * 3.25rem), 0);
+  will-change: transform, opacity;
+}
+.has-fx [data-fx="enter"][data-fx-soft] { transform: translate3d(0, calc((1 - var(--e)) * 1.4rem), 0); }
+
+/* Parallax: --p runs 0 → 1 as the element crosses the viewport, so
+   (0.5 - p) is a clean -0.5 → 0.5 signed offset about mid-screen.
+   Elements opt into the standard translate with data-fx-move and set
+   their own --depth inline; others just read --shift themselves. */
+.has-fx [data-fx="through"] {
+  --shift: calc((0.5 - var(--p)) * 2);           /* -1 … 1 */
+}
+.has-fx [data-fx="through"][data-fx-move] {
+  transform: translate3d(0, calc(var(--shift) * var(--depth, 6) * 1%), 0);
+  will-change: transform;
+}
+
+/* Hairline rules that draw across as their section arrives. Scoped to
+   "enter" because --e inside an "exit" block counts the wrong way. */
+.has-fx [data-fx="enter"] .eyebrow::before { transform: scaleX(var(--e)); }
+
+/* Media is the one element stacking two signals: depth from scroll
+   position, and a touch of stretch from scroll speed. Both live in a
+   single transform so they cannot fight each other, and the hover
+   eases through its own interpolated variable rather than a transition
+   on transform (which would smear the per-frame parallax write).
+   Tiny numbers on purpose — this should read as weight, not wobble. */
+.has-fx .media__inner {
+  transform:
+    translate3d(0, calc(var(--shift, 0) * var(--depth, 0) * 1%), 0)
+    scale(calc(var(--hov, 1) * (1 + var(--vel, 0) * var(--vel, 0) * 0.06)));
+  will-change: transform;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .rv-inner, [data-reveal] { opacity: 1 !important; transform: none !important; }
-  [data-clip] { clip-path: none !important; }
-  [data-media-in] > * { transform: none !important; }
-  [data-draw] { transform: scaleX(1) !important; }
+  [data-wipe] { clip-path: none !important; }
+  [data-media-in] .media__inner { --hov: 1 !important; }
   .grain { animation: none; }
   .brand__mark path { animation: none; }
+  [data-fx] { opacity: 1 !important; transform: none !important; }
+  .divider::after { transform: scaleX(1) !important; }
 }
 
-/* ---------- 8. PRELOADER & CURSOR ---------- */
-.preloader {
+/* ---------- 9. CHAPTER RAIL & PROGRESS ----------
+   The rail is the page's signature element: a fixed index of the
+   chapters, drawn from the markup, that tracks where the reader is. */
+.progress {
+  position: fixed; inset: 0 0 auto 0; z-index: 260;
+  height: 2px; pointer-events: none;
+  background: color-mix(in oklab, var(--bone) 8%, transparent);
+}
+.progress::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--clay), var(--ember) 55%, var(--ember-lit));
+  transform: scaleX(var(--p, 0)); transform-origin: left;
+}
+
+/* The rail and the counter sit over both the dark page and the light
+   chapter. An inversion keyed to the active chapter keeps the accent a
+   true ember on both; mix-blend-mode would turn it teal over linen. */
+.rail {
+  position: fixed; right: 0; top: 50%; z-index: 210;
+  transform: translateY(-50%);
+  width: var(--rail-w);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 0.7rem;
+  padding-right: calc(var(--gutter) * 0.5);
+  --rail-fg: var(--bone);
+}
+.rail[hidden] { display: none; }   /* a class rule would otherwise beat it */
+.rail.is-light { --rail-fg: var(--ink); }
+.rail { transition: opacity var(--dur-2) var(--ease-out); }
+.rail.is-out { opacity: 0; pointer-events: none; }
+.rail__tick {
+  display: flex; align-items: center; gap: 0.6rem;
+  text-decoration: none; white-space: nowrap;
+  opacity: 0.4; transition: opacity var(--dur-2) var(--ease-out);
+}
+.rail__num {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em;
+  color: var(--rail-fg);
+  opacity: 0; transform: translateX(6px);
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+  order: 1;
+}
+.rail__line {
+  width: 16px; height: 1px; background: var(--rail-fg); flex: none;
+  transition: width var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+  order: 2;
+}
+.rail__name {
+  position: absolute; right: 0; opacity: 0;
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--rail-fg);
+  pointer-events: none;
+}
+.rail__tick:hover, .rail__tick:focus-visible { opacity: 1; }
+.rail__tick:hover .rail__num,
+.rail__tick:focus-visible .rail__num { opacity: 1; transform: none; }
+.rail__tick.is-active { opacity: 1; }
+.rail__tick.is-active .rail__line { width: 30px; background: var(--ember); }
+.rail__tick.is-active .rail__num { opacity: 1; transform: none; }
+
+.rail__ticks { display: flex; flex-direction: column; align-items: flex-end; gap: 0.7rem; }
+.chapter-index {
+  font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 0.2em; pointer-events: none;
+  margin-bottom: 0.55rem;
+  color: color-mix(in oklab, var(--bone) 50%, transparent);
+}
+.rail.is-light .chapter-index { color: color-mix(in oklab, var(--ink) 50%, transparent); }
+
+@media (max-width: 1080px) {
+  .rail { display: none; }
+}
+
+/* ---------- 10. PRELOADER & CURSOR ---------- */
+/* Only JS can dismiss it, so only JS may raise it. */
+.preloader { display: none; }
+.has-js .preloader {
   position: fixed; inset: 0; z-index: 400;
   background: var(--ink);
   display: grid; place-items: center;

@@ -26,3 +26,16 @@
     transparent 55%);
   pointer-events: none;
 }
+
+/* ---------- THE RAIL LANE ----------
+   Where the chapter rail is on screen it owns that strip of the viewport,
+   so right-aligned content (spec values, prices, the nav button) steps
+   clear of it instead of running underneath. Loaded last on purpose: it
+   has to win against every component's own padding-inline. */
+@media (min-width: 1081px) {
+  .shell,
+  .nav__inner,
+  .hero__ticker {
+    padding-right: calc(var(--gutter) + var(--rail-w));
+  }
+}

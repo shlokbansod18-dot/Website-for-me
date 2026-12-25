@@ -9,6 +9,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="VELORA — Soft Architecture for a Body in Motion">
 <meta property="og:description" content="Fourteen pieces a season, cut for drape, made to outlast it.">
+<!-- Everything this site loads is same-origin, so the policy can be tight.
+     The one inline script is pinned by hash; inline styles are allowed
+     because the scroll engine writes custom properties to style attributes.
+     frame-ancestors is header-only, so set X-Frame-Options at the host. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-Wu9F2d0fsKH6WLK6hLUkywOQEilO4eudl0mrb0Pya80='">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0A09'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%23E1542B' stroke-width='3'/%3E%3C/svg%3E">
 
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,6 +25,9 @@
 <link rel="stylesheet" href="assets/css/sections.css">
 <link rel="stylesheet" href="assets/css/fabric.css">
 <link rel="modulepreload" href="assets/js/main.js">
+<!-- Set before first paint: every state that only JS can undo
+     (the preloader, the reveal start states) is gated on this. -->
+<script>document.documentElement.classList.add('has-js');</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -54,6 +62,12 @@
       <stop offset="52%"  stop-color="#3A2C22"/>
       <stop offset="86%"  stop-color="#E1542B"/>
       <stop offset="100%" stop-color="#0B0A09"/>
+    </linearGradient>
+    <linearGradient id="g-linen" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%"   stop-color="#E7E0D4"/>
+      <stop offset="42%"  stop-color="#C6BAA7"/>
+      <stop offset="74%"  stop-color="#8C8175"/>
+      <stop offset="100%" stop-color="#4A4138"/>
     </linearGradient>
 
     <!-- Cloth recipe, in three moves:
@@ -123,10 +137,18 @@
   </div>
 </div>
 
-<!-- ============ CURSOR + GRAIN ============ -->
+<!-- ============ CURSOR + GRAIN + READING PROGRESS ============ -->
 <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
 <div class="cursor-dot" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<!-- Chapter index down the right edge. Built from the sections that
+     carry data-chapter, so the markup stays the source of truth. -->
+<nav class="rail" aria-label="Chapters" hidden>
+  <p class="chapter-index" data-chapter-index aria-hidden="true"></p>
+  <span class="rail__ticks" data-rail></span>
+</nav>
 
 <!-- ============ NAV ============ -->
 <header class="nav">
@@ -141,6 +163,7 @@
     <nav class="nav__links" aria-label="Primary">
       <a class="nav__link" href="#collection">Collection</a>
       <a class="nav__link" href="lookbook.html">Lookbook</a>
+      <a class="nav__link" href="#craft">The Cut</a>
       <a class="nav__link" href="#material">Material</a>
       <a class="nav__link" href="about.html">Atelier</a>
     </nav>
@@ -160,9 +183,9 @@
   <ul class="menu__list">
     <li class="menu__item"><a href="#collection">Collection</a></li>
     <li class="menu__item"><a href="lookbook.html">Lookbook</a></li>
+    <li class="menu__item"><a href="#craft">The Cut</a></li>
     <li class="menu__item"><a href="#material">Material</a></li>
     <li class="menu__item"><a href="about.html">Atelier</a></li>
-    <li class="menu__item"><a href="#journal">Journal</a></li>
   </ul>
   <div class="menu__foot">
     <p class="meta">Mumbai — Porto — Kyoto</p>
@@ -173,7 +196,7 @@
 <main id="main">
 
   <!-- ============ HERO ============ -->
-  <section class="hero">
+  <section class="hero" id="opening" data-chapter="Opening" data-fx="exit">
     <div class="hero__canvas">
       <div class="gl-still" aria-hidden="true">
         <div class="fabric"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"><rect x="-500" y="-400" width="2440" height="1700" fill="url(#g-ink)" filter="url(#drape-b)"/></svg></div>
@@ -199,7 +222,7 @@
       <div class="hero__foot">
         <p class="hero__blurb" data-reveal style="--i:1">
           Fourteen pieces a season. Engineered natural fibre, cut on the bias,
-          finished by hand in three ateliers. Made in limited run — made to outlast it.
+          finished by hand in three ateliers. Made in a limited run, and made to outlast it.
         </p>
         <div class="hero__cta" data-reveal style="--i:2">
           <a class="btn" href="#collection" data-magnetic="0.3">
@@ -227,11 +250,11 @@
   </div>
 
   <!-- ============ MANIFESTO ============ -->
-  <section class="section" id="journal">
+  <section class="section" id="journal" data-chapter="Position">
     <div class="shell grid">
       <div class="manifesto__grid">
-        <div class="manifesto__left">
-          <p class="eyebrow" data-reveal>Position — 001</p>
+        <div class="manifesto__left" data-fx="enter">
+          <p class="eyebrow">Position — 001</p>
           <p class="manifesto__body" data-manifesto style="margin-top:var(--sp-4)">
             <span class="word">We</span> <span class="word">make</span> <span class="word">fewer</span>
             <span class="word">things,</span> <span class="word">better.</span>
@@ -247,11 +270,11 @@
 
         <div class="manifesto__right">
           <div class="manifesto__stat" data-reveal>
-            <b><span data-count="14">0</span></b>
+            <b><span data-count="14">14</span></b>
             <p>Pieces released per season. No mid-season filler, no repeats.</p>
           </div>
           <div class="manifesto__stat" data-reveal style="--i:1">
-            <b><span data-count="92">0</span>%</b>
+            <b><span data-count="92">92</span>%</b>
             <p>Of our fibre is traceable to the farm or the mill that spun it.</p>
           </div>
           <div class="manifesto__stat" data-reveal style="--i:2">
@@ -264,24 +287,28 @@
     </div>
   </section>
 
+  <div class="divider" data-fx="enter" data-fx-from="1" data-fx-to="0.72" aria-hidden="true"></div>
+
   <!-- ============ COLLECTION ============ -->
-  <section class="section" id="collection">
+  <section class="section" id="collection" data-chapter="Collection">
     <div class="shell">
-      <div class="section-head">
+      <div class="section-head" data-fx="enter">
         <div>
-          <p class="eyebrow" data-reveal>Collection — SS26</p>
+          <p class="eyebrow">Collection — SS26</p>
           <h2 class="display h2" data-split style="margin-top:var(--sp-3)">The first <em class="serif">fourteen</em></h2>
         </div>
-        <a class="link-sweep" href="lookbook.html" data-reveal>All pieces (14) →</a>
+        <a class="link-sweep" href="lookbook.html">All pieces (14) →</a>
       </div>
 
       <div class="grid">
-        <a class="product" href="lookbook.html" data-cursor="View" data-reveal>
+        <a class="product" href="lookbook.html" data-cursor="View" data-fx="enter">
           <div class="media product__media" data-media-in>
             <span class="product__tag">New</span>
-            <div class="media__inner" data-parallax="7">
+            <span class="product__index" aria-hidden="true">01</span>
+            <div class="media__inner" data-fx="through" style="--depth:7">
               <div class="fabric"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="920" fill="url(#g-ember)" filter="url(#drape-a)"/></svg></div>
             </div>
+            <span class="product__peek" aria-hidden="true"><span>View piece</span><span>→</span></span>
           </div>
           <div class="product__info">
             <div>
@@ -293,11 +320,13 @@
           <span class="product__line" aria-hidden="true"></span>
         </a>
 
-        <a class="product" href="lookbook.html" data-cursor="View" data-reveal style="--i:1">
+        <a class="product" href="lookbook.html" data-cursor="View" data-fx="enter" data-fx-to="0.52">
           <div class="media product__media" data-media-in>
-            <div class="media__inner" data-parallax="10">
+            <span class="product__index" aria-hidden="true">02</span>
+            <div class="media__inner" data-fx="through" style="--depth:10">
               <div class="fabric"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="920" fill="url(#g-bone)" filter="url(#drape-b)"/></svg></div>
             </div>
+            <span class="product__peek" aria-hidden="true"><span>View piece</span><span>→</span></span>
           </div>
           <div class="product__info">
             <div>
@@ -309,11 +338,13 @@
           <span class="product__line" aria-hidden="true"></span>
         </a>
 
-        <a class="product" href="lookbook.html" data-cursor="View" data-reveal style="--i:2">
+        <a class="product" href="lookbook.html" data-cursor="View" data-fx="enter" data-fx-to="0.46">
           <div class="media product__media" data-media-in>
-            <div class="media__inner" data-parallax="8">
+            <span class="product__index" aria-hidden="true">03</span>
+            <div class="media__inner" data-fx="through" style="--depth:8">
               <div class="fabric"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="920" fill="url(#g-ash)" filter="url(#drape-c)"/></svg></div>
             </div>
+            <span class="product__peek" aria-hidden="true"><span>View piece</span><span>→</span></span>
           </div>
           <div class="product__info">
             <div>
@@ -325,12 +356,14 @@
           <span class="product__line" aria-hidden="true"></span>
         </a>
 
-        <a class="product" href="lookbook.html" data-cursor="View" data-reveal style="--i:3">
+        <a class="product" href="lookbook.html" data-cursor="View" data-fx="enter" data-fx-to="0.40">
           <div class="media product__media" data-media-in>
             <span class="product__tag">Last run</span>
-            <div class="media__inner" data-parallax="11">
+            <span class="product__index" aria-hidden="true">04</span>
+            <div class="media__inner" data-fx="through" style="--depth:11">
               <div class="fabric"><svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="920" fill="url(#g-clay)" filter="url(#drape-d)"/></svg></div>
             </div>
+            <span class="product__peek" aria-hidden="true"><span>View piece</span><span>→</span></span>
           </div>
           <div class="product__info">
             <div>
@@ -346,7 +379,7 @@
   </section>
 
   <!-- ============ HORIZONTAL LOOKBOOK ============ -->
-  <section class="hscroll" data-hscroll style="height:340vh">
+  <section class="hscroll" id="book" data-chapter="Lookbook" data-hscroll style="height:340vh">
     <div class="hscroll__sticky">
       <div class="hscroll__track" data-hscroll-track>
 
@@ -354,7 +387,7 @@
           <p class="eyebrow">Lookbook — SS26</p>
           <h2 class="display h3" style="margin-top:var(--sp-3)">Cloth in <em class="serif">daylight</em></h2>
           <p class="lede" style="margin-top:var(--sp-3);font-size:var(--step-0)">
-            Shot over two mornings in Porto. No steaming, no retouching of the fall of the fabric.
+            Shot over two mornings in Porto. No steaming, and no retouching of the fall of the fabric.
           </p>
         </div>
 
@@ -395,27 +428,117 @@
     </div>
   </section>
 
+  <!-- ============ THE CUT — LIGHT CHAPTER, STACKED PLATES ============
+       The page lifts to paper here. The tonal break is what keeps the
+       dark reading as a decision rather than a default. -->
+  <section class="section section--invert craft" id="craft" data-chapter="The Cut">
+    <div class="shell">
+      <div class="section-head" data-fx="enter">
+        <div>
+          <p class="eyebrow">Process — 002</p>
+          <h2 class="display h2" data-split style="margin-top:var(--sp-3)">Three moves, <em class="serif">no more</em></h2>
+        </div>
+        <p class="meta">Porto atelier — floor two</p>
+      </div>
+
+      <div class="stack" data-fx="cover">
+        <article class="stack__card" style="--n:0">
+          <p class="stack__num">01</p>
+          <div>
+            <h3 class="stack__title">One length, one cut</h3>
+            <p class="stack__body">
+              A pattern is laid on a single length of cloth and cut once. Nothing is
+              pieced to save yardage, so the grain runs the same way down the whole
+              garment and the drape stays honest.
+            </p>
+            <div class="stack__facts">
+              <p class="stack__fact"><span>Waste</span><b>Under 9%</b></p>
+              <p class="stack__fact"><span>Cut by</span><b>Hand, single ply</b></p>
+              <p class="stack__fact"><span>Time</span><b>2.5 hours</b></p>
+            </div>
+          </div>
+          <div class="media stack__plate">
+            <div class="media__inner"><div class="fabric"><svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-250" y="-250" width="1000" height="900" fill="url(#g-linen)" filter="url(#drape-a)"/></svg></div></div>
+          </div>
+        </article>
+
+        <article class="stack__card" style="--n:1">
+          <p class="stack__num">02</p>
+          <div>
+            <h3 class="stack__title">Turned to the bias</h3>
+            <p class="stack__body">
+              Every drape piece is cut at forty-five degrees to the weave. It costs
+              a third more cloth and it is the only reason the fabric falls around
+              a body instead of hanging off it.
+            </p>
+            <div class="stack__facts">
+              <p class="stack__fact"><span>Angle</span><b>45°</b></p>
+              <p class="stack__fact"><span>Extra cloth</span><b>+34%</b></p>
+              <p class="stack__fact"><span>Rest before sew</span><b>48 hours</b></p>
+            </div>
+          </div>
+          <div class="media stack__plate">
+            <div class="media__inner"><div class="fabric"><svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-250" y="-250" width="1000" height="900" fill="url(#g-clay)" filter="url(#drape-c)"/></svg></div></div>
+          </div>
+        </article>
+
+        <article class="stack__card" style="--n:2">
+          <p class="stack__num">03</p>
+          <div>
+            <h3 class="stack__title">Closed by hand</h3>
+            <p class="stack__body">
+              Hems, facings and every visible seam are finished by one person, who
+              signs the care label. If a seam fails inside five years we repair it,
+              and the repair is free.
+            </p>
+            <div class="stack__facts">
+              <p class="stack__fact"><span>Finishers</span><b>11 people</b></p>
+              <p class="stack__fact"><span>Signed label</span><b>Every piece</b></p>
+              <p class="stack__fact"><span>Repairs</span><b>Free, 5 years</b></p>
+            </div>
+          </div>
+          <div class="media stack__plate">
+            <div class="media__inner"><div class="fabric"><svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-250" y="-250" width="1000" height="900" fill="url(#g-ash)" filter="url(#drape-d)"/></svg></div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PULL QUOTE ============ -->
+  <section class="section pull" data-fx="enter" data-fx-to="0.66">
+    <div class="shell">
+      <blockquote class="pull__inner">
+        <p class="quote">
+          <span class="quote__mark" aria-hidden="true">“</span>Two hundred of something
+          <em class="accent-word">right</em>, before ten thousand of something close.
+        </p>
+        <p class="meta pull__attr">Velora — founding note, 2019</p>
+      </blockquote>
+    </div>
+  </section>
+
   <!-- ============ MATERIAL / 3D ============ -->
-  <section class="section material" id="material">
+  <section class="section material" id="material" data-chapter="Material">
     <div class="bloom" style="width:44vw;height:44vw;left:-8vw;top:10%"></div>
     <div class="shell">
       <div class="material__grid">
-        <div class="material__viz" data-reveal>
+        <div class="material__viz" data-fx="enter" data-fx-to="0.64">
           <div class="gl-still" aria-hidden="true">
             <div class="fabric"><svg viewBox="0 0 700 700" preserveAspectRatio="xMidYMid slice"><rect x="-300" y="-300" width="1300" height="1300" fill="url(#g-ember)" filter="url(#drape-d)"/></svg></div>
           </div>
           <canvas data-gl="orb" aria-hidden="true"></canvas>
         </div>
 
-        <div class="material__copy">
-          <p class="eyebrow" data-reveal>Material — 002</p>
+        <div class="material__copy" data-fx="enter" data-fx-to="0.58">
+          <p class="eyebrow">Material — 003</p>
           <h2 class="display h3" data-split style="margin-top:var(--sp-3)">Five cloths. <em class="serif">Nothing</em> else.</h2>
-          <p class="lede" data-reveal style="--i:1;margin-top:var(--sp-3)">
+          <p class="lede" style="margin-top:var(--sp-3)">
             We buy from five mills and we do not change them between seasons.
             Consistency in the cloth is what lets the cut stay this quiet.
           </p>
 
-          <div class="spec" data-reveal style="--i:2;margin-top:var(--sp-4)">
+          <div class="spec" style="margin-top:var(--sp-4)">
             <div class="spec__row"><span class="spec__num">01</span><span class="spec__label">Cupro-silk jersey</span><span class="spec__val">148 GSM</span></div>
             <div class="spec__row"><span class="spec__num">02</span><span class="spec__label">Regenerative merino</span><span class="spec__val">17.5 micron</span></div>
             <div class="spec__row"><span class="spec__num">03</span><span class="spec__label">Wet-spun linen</span><span class="spec__val">Belgian flax</span></div>
@@ -439,26 +562,26 @@
   </div>
 
   <!-- ============ EDITORIAL ============ -->
-  <section class="section editorial">
+  <section class="section editorial" id="runs" data-chapter="Runs">
     <div class="shell">
       <div class="editorial__grid">
-        <div class="editorial__media" data-clip>
-          <div class="media"><div class="media__inner" data-parallax="9"><div class="fabric"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="900" fill="url(#g-ink)" filter="url(#drape-c)"/></svg></div></div></div>
+        <div class="editorial__media" data-fx="enter" data-fx-to="0.70" data-wipe>
+          <div class="media"><div class="media__inner" data-fx="through" style="--depth:9"><div class="fabric"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="800" height="900" fill="url(#g-ink)" filter="url(#drape-c)"/></svg></div></div></div>
         </div>
-        <div class="editorial__copy">
-          <p class="eyebrow" data-reveal>Atelier — 003</p>
+        <div class="editorial__copy" data-fx="enter" data-fx-to="0.6">
+          <p class="eyebrow">Atelier — 004</p>
           <h2 class="display h3" data-split style="margin-top:var(--sp-3)">Made in runs of <em class="serif accent-word">two hundred</em></h2>
-          <p class="lede" data-reveal style="--i:1;margin-top:var(--sp-3)">
+          <p class="lede" style="margin-top:var(--sp-3)">
             A Velora run closes when the cloth runs out. There is no restock and no
-            markdown cycle — the pattern is retired and the next one takes its place.
+            markdown cycle. The pattern is retired and the next one takes its place.
             It is a slower way to build a wardrobe, and a far better one.
           </p>
           <div class="stats" style="margin-top:var(--sp-5);grid-template-columns:repeat(2,1fr)">
             <div class="stat" data-reveal style="--i:2">
-              <b><span data-count="200">0</span></b><span class="meta">Units per run</span>
+              <b><span data-count="200">200</span></b><span class="meta">Units per run</span>
             </div>
             <div class="stat" data-reveal style="--i:3">
-              <b><span data-count="3">0</span></b><span class="meta">Partner ateliers</span>
+              <b><span data-count="3">3</span></b><span class="meta">Partner ateliers</span>
             </div>
           </div>
           <a class="btn btn--ghost" href="about.html" style="margin-top:var(--sp-4)" data-magnetic="0.28">
@@ -470,13 +593,13 @@
   </section>
 
   <!-- ============ CTA ============ -->
-  <section class="section cta">
+  <section class="section cta" id="join" data-chapter="Join">
     <div class="bloom" style="width:60vw;height:34vw;left:20vw;top:20%;opacity:.35"></div>
-    <div class="shell" style="position:relative;z-index:1">
-      <p class="eyebrow eyebrow--plain" data-reveal style="justify-content:center">Drop 02 — 14 October</p>
+    <div class="shell" style="position:relative;z-index:1" data-fx="enter" data-fx-to="0.68">
+      <p class="eyebrow eyebrow--plain" style="justify-content:center">Drop 02 — 14 October</p>
       <h2 class="display h1 cta__title" data-split style="margin-top:var(--sp-3)">Get the <em class="serif accent-word">first</em> look</h2>
-      <p class="lede" data-reveal style="--i:1;margin:var(--sp-3) auto 0;text-align:center">
-        One letter per drop. Sizes go first — subscribers get the run 24 hours early.
+      <p class="lede" style="margin:var(--sp-3) auto 0;text-align:center">
+        One letter per drop. Sizes go first, and subscribers get the run 24 hours early.
       </p>
 
       <form class="signup" data-signup novalidate>
@@ -539,7 +662,7 @@
       </div>
     </div>
 
-    <p class="footer__wordmark" aria-hidden="true">Velora</p>
+    <p class="footer__wordmark" data-fx="enter" data-fx-to="0.78" aria-hidden="true">Velora</p>
 
     <div class="footer__legal">
       <p class="meta">© <span data-year>2026</span> Velora Studio</p>
