@@ -50,6 +50,7 @@ assets/
   fonts/            ← self-hosted Archivo · Instrument Serif · Inter Tight · Geist Mono
   img/              ← the logo, keyed off its artwork into alpha masks
     regan/          ← the two real Regan products: alpha-keyed heroes + colourway tiles
+    shot/           ← the rendered product photography, one jpg per colourway
   js/
     main.js         ← entry point
     smooth.js       ← inertial scroll (drives real scroll, so sticky still works)
@@ -57,6 +58,8 @@ assets/
     motion.js       ← reveals, split text, cursor, magnetic, counters, filters
     scenes.js       ← the two GLSL scenes
   vendor/           ← three.js r180 (MIT), vendored, no CDN
+tools/
+  render/           ← the studio: geometry + real cloth → assets/img/shot. See its README.
 ```
 
 ---

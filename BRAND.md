@@ -179,31 +179,40 @@ and CSS adds weave and sheen on top. See `assets/css/fabric.css` and the
 
 Swapping in real photography is a direct replacement — see the README.
 
-### 7a. Garment flats
+### 7a. The studio
 
-Every product that has no photograph is drawn, not washed in colour. The
-fourteen flats live as `<symbol id="gm-*">` in the `svg-defs` block of each
-page and are placed with `<use href="#gm-shirt">` inside an `<svg class="flat">`.
-A `<use>` clone sits in a shadow tree, so a descendant selector cannot reach
-into it. The colourway therefore travels as custom properties, which do
-inherit across that boundary:
+Every product on the site is a rendered photograph, made in
+`tools/render/`. Two things go in: garment geometry, and real cloth.
 
-```css
-.flat         { --cloth: url(#cloth-deep); --trim: url(#cloth-camel); --thread: #C28C6A; }
-.flat--camel  { --cloth: url(#cloth-camel); --trim: url(#cloth-ivory);  --thread: #6F472D; }
-.gm-b         { fill: var(--cloth); stroke: var(--thread); filter: url(#gm-weave); }
-```
+The geometry is fourteen flats drawn as `<symbol>` paths in
+`tools/render/symbols.svg`. Headless Chromium renders each one four times,
+flat white on transparent, once per layer: body, accent panels, seams,
+hardware. Those masks are the renderer's input, which is why no SVG
+machinery ships to the browser any more.
 
-Five cloth gradients (`cloth-deep`, `cloth-camel`, `cloth-ivory`, `cloth-teal`,
-`cloth-navy`) and two filters do the rest: `gm-weave` displaces the path
-against a low-frequency fractal and composites a fine grain over it, and
-`gm-lift` is the single drop shadow that seats the garment on its plate.
-Keep the weave's `feDisplacementMap scale` at 3 or lower; above about 5 the
-outlines go ragged.
+The cloth is real. `tools/render/tex/` holds four weaves high-passed out of
+the brand's own poster photography: the shirt's cotton twill and ivory
+poplin, the jacket's bonded face and its canvas. Colour is thrown away and
+only the weave survives, so the same fabric can carry any colourway.
 
-The classes inside a symbol: `.gm-b` body cloth, `.gm-a` accent panels,
-`.gm-l` seam lines, `.gm-s` straps, `.gm-btn` buttons, `.gm-face` and
-`.gm-hand` for the watch.
+`cloth.py` lights it. A blurred mask gives the piece volume; two bands of
+warped fractal noise stretched along y become hanging folds; the seam mask
+is subtracted so creases pull the surface in. Normals come off that height
+field and meet three lights, a key upper-left, a fill from the right and a
+rim behind, with a Blinn-Phong lobe for sheen. The weave multiplies the
+albedo. Then a sweep backdrop, the silhouette cast down-right at two blur
+radii, a dark hairline at the contact edge, and grain.
+
+The warp on the fold noise is not optional. Without it the folds run dead
+straight and every garment reads as painted timber.
+
+Materials are presets: `silk` is a tight bright lobe, `knit` is deep folds
+and almost no specular, `metal` turns the folds off and the lobe up.
+`drape` scales fold width per product, near 1.0 for a coat, around 0.4 for
+a shoe or a watch.
+
+To change a colourway, edit its row in `tools/render/products.py` and
+re-run. The pages reference `assets/img/shot/<slug>.jpg` by name.
 
 ### 7b. The Regan photography
 
