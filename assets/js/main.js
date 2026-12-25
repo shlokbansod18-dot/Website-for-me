@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  var lenis = null;
   var K = window.KADAM, $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement;
   var inr = function (n) { return '₹' + n.toLocaleString('en-IN'); };
@@ -20,26 +21,32 @@
   var checked = function (name) { var i = document.querySelector('input[name="' + name + '"]:checked'); return i && i.value; };
   var check = function (name, v) { var i = document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (i) i.checked = true; };
 
-  /* ---------- tiles ---------- */
-  var BIG = { anar: 1, chandi: 1, jamun: 1, gulaab: 1 };
-  var prices = [];
-  K.shoes.forEach(function (s) {
-    var p = el('span', { className: 'p' }); prices.push(p);
-    $('tiles').append(el('article', { className: 'tile' + (BIG[s.id] ? ' big' : ''), style: { '--room': s.room, '--on': s.text } }, [
-      el('h3', { textContent: s.name }), el('p', { className: 'note', textContent: s.note }),
-      el('div', { className: 'shot' }, [el('img', {
-        loading: 'lazy', alt: s.name + ' sneaker in ' + s.note.toLowerCase(),
-        srcset: 'assets/img/' + s.id + '-640.webp 640w, assets/img/' + s.id + '.webp 1000w',
-        sizes: '(max-width:560px) 90vw, (max-width:1080px) 48vw, ' + (BIG[s.id] ? '46vw' : '28vw'), src: 'assets/img/' + s.id + '.webp'
-      })]),
-      el('div', { className: 'tile-foot' }, [p, el('button', { type: 'button', textContent: 'Choose size', 'aria-label': 'Choose size for ' + s.name, onclick: function () { openPick(s); } })])
-    ]));
+  /* ---------- the range ---------- */
+  var prices = [], cards = [], dots = [];
+  K.shoes.forEach(function (s, i) {
+    var p = el('strong'), buy = el('button', { type: 'button', className: 'btn', textContent: 'Choose size', 'aria-label': 'Choose size for ' + s.name, onclick: function () { openPick(s); } });
+    // Scale each name so every one spans the panel, whatever its length.
+    var fs = Math.min(25, 124 / s.name.length) + 'vw';
+    var card = el('article', { className: 'card', style: { '--room': s.room, '--kink': s.ink, '--fs': fs } }, [
+      el('h3', { textContent: s.name }),
+      el('img', { src: 'assets/img/' + s.id + '.webp', width: 1460, height: 690, loading: i ? 'lazy' : 'eager', alt: s.name + ' sneaker. ' + s.note }),
+      el('div', { className: 'card-foot' }, [
+        el('div', {}, [el('p', { className: 'line', textContent: s.line }), el('p', { className: 'note', textContent: s.note })]),
+        el('div', { className: 'card-buy' }, [p, buy])
+      ])
+    ]);
+    prices.push(p); cards.push(card); $('track').append(card);
+    var d = el('button', { type: 'button', 'aria-label': s.name, onclick: function () { jump(i); }, style: { '--room': s.room, '--kink': s.ink } }, [el('i')]);
+    dots.push(d); $('dots').append(d);
   });
   function setPrices() {
     var v = inr(checked('who') === 'junior' ? K.price.junior : K.price.adult);
     prices.forEach(function (p) { p.textContent = v; });
   }
   $('who').addEventListener('change', setPrices); setPrices();
+  function mark(i) { dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i); }); }
+  mark(0);
+  document.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { openPick(byId(b.dataset.pick), b.dataset.who); }); });
 
   /* ---------- size picker ---------- */
   var pick = $('pick'), current = null;
@@ -57,7 +64,7 @@
     $('pickErr').textContent = ''; $('sizes').replaceChildren();
     check('pwho', who || checked('who')); check('width', 'Standard'); drawSizes();
     if (size) check('size', size);
-    pick.showModal();
+    open(pick);
   }
   $('pickWho').addEventListener('change', drawSizes);
   $('sizes').addEventListener('change', function () { $('pickErr').textContent = ''; });
@@ -65,13 +72,16 @@
     e.preventDefault();
     var size = checked('size');
     if (!size) { $('pickErr').textContent = 'Pick a size first.'; $('sizes').querySelector('input').focus(); return; }
-    var item = { name: current.name, note: current.note, room: current.room, img: current.img || 'assets/img/' + current.id + '-640.webp', who: checked('pwho'), size: size, width: checked('width'), price: priceOf(), qty: 1 };
+    var item = { name: current.name, note: current.note, room: current.room, img: current.img || 'assets/img/' + current.id + '-s.webp', who: checked('pwho'), size: size, width: checked('width'), price: priceOf(), qty: 1 };
     var key = function (b) { return [b.name, b.note, b.who, b.size, b.width].join('|'); };
     var same = bag.find(function (b) { return key(b) === key(item); });
     if (same) same.qty = Math.min(9, same.qty + 1); else bag.push(item);
-    saveBag(); pick.close(); $('checkoutMsg').textContent = ''; $('bag').showModal();
+    saveBag(); pick.close(); bump(); $('checkoutMsg').textContent = ''; open($('bag'));
   });
+  function open(d) { if (lenis) lenis.stop(); d.showModal(); }
+  function bump() { var b = $('bagOpen'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   document.querySelectorAll('dialog').forEach(function (d) {
+    d.addEventListener('close', function () { if (lenis && !document.querySelector('dialog[open]')) lenis.start(); });
     d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
   });
 
@@ -79,12 +89,12 @@
   var bag = [];
   // Only accept saved rows that look exactly like ours. Anything else is dropped.
   try {
-    bag = (JSON.parse(localStorage.getItem('kadam-bag')) || []).filter(function (b) {
+    bag = (JSON.parse(localStorage.getItem('kadam-bag-2')) || []).filter(function (b) {
       return b && WHO[b.who] && b.qty > 0 && b.qty < 10 && typeof b.name === 'string' && typeof b.note === 'string' &&
         [K.price.adult, K.price.junior, K.price.custom].indexOf(b.price) > -1 && /^(assets\/img\/|data:image\/webp|data:image\/png)/.test(b.img) && /^#[0-9a-f]{6}$/i.test(b.room);
     });
   } catch (e) { bag = []; }
-  function saveBag() { try { localStorage.setItem('kadam-bag', JSON.stringify(bag)); } catch (e) { /* private mode: bag lasts for this visit */ } drawBag(); }
+  function saveBag() { try { localStorage.setItem('kadam-bag-2', JSON.stringify(bag)); } catch (e) { /* private mode: bag lasts for this visit */ } drawBag(); }
   function drawBag() {
     var n = 0, total = 0;
     $('bagList').replaceChildren.apply($('bagList'), bag.map(function (b, i) {
@@ -107,7 +117,7 @@
     $('bagList').hidden = $('bagFoot').hidden = !n; $('bagEmpty').hidden = !!n;
   }
   drawBag();
-  $('bagOpen').addEventListener('click', function () { $('checkoutMsg').textContent = ''; $('bag').showModal(); });
+  $('bagOpen').addEventListener('click', function () { $('checkoutMsg').textContent = ''; open($('bag')); });
   $('checkout').addEventListener('click', function () { $('checkoutMsg').textContent = 'This is a demo shop, so checkout is switched off. Nothing has been charged.'; });
 
   /* ---------- phone menu ---------- */
@@ -116,30 +126,6 @@
   $('menu').addEventListener('click', function (e) { if (e.target.closest('a')) menu(false); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('nav').classList.contains('open')) { menu(false); $('menuBtn').focus(); } });
 
-  /* ---------- ages ---------- */
-  var LINE = ['anar', 'kesar', 'neem', 'neel', 'gulaab', 'chandi', 'jamun', 'kohl'];
-  var SCALE = [.62, .68, .75, .82, .88, .94, 1, 1.02];
-  var TOP = [13, 17, 24, 32, 40, 47, 54, 60];
-  LINE.forEach(function (id, i) { $('line').append(el('img', { src: 'assets/img/line-' + id + '.webp', alt: '', loading: 'lazy', style: { '--s': SCALE[i] } })); });
-  for (var t = 10; t <= 60; t++) $('ticks').append(el('i', { className: t % 10 ? '' : 'ten' }, t % 10 ? [] : [el('b', { textContent: t })]));
-  var ADVICE = [
-    [13, 'Room to grow', 'Feet can jump a size in a few months at this age. Leave a thumb’s width at the front and check again each term.', 'Light and bendy', 'Pull-tight, no knots', 'junior'],
-    [17, 'School, sport, everything after', 'One pair has to do the whole day. Go up to adult sizes once you pass a UK 5.', 'Medium, quick to spring back', 'Flat laces', 'both'],
-    [35, 'On your feet and on the move', 'Commutes, gym, dinner. If your shoes feel tight by evening, try wide before you try a bigger size.', 'Medium, quick to spring back', 'Flat laces', 'adult'],
-    [49, 'All day, without thinking about it', 'Long hours standing ask more of the heel. This foam is a touch denser there, and feels the same up front.', 'Denser under the heel', 'Flat laces', 'adult'],
-    [60, 'Steady and easy to put on', 'Feet get wider with the years, so start with wide. Stretch laces turn it into a slip-on, and the tall heel loop helps you pull it on.', 'Softest, on the widest base', 'Stretch laces, tie once', 'adult']
-  ];
-  function setAge() {
-    var a = +$('age').value, d = ADVICE.find(function (x) { return a <= x[0]; });
-    var on = TOP.findIndex(function (m) { return a <= m; });
-    [].forEach.call($('line').children, function (n, i) { n.classList.toggle('on', i === on); });
-    $('adAge').textContent = a; $('adFoam').textContent = d[3]; $('adLace').textContent = d[4];
-    if ($('adTitle').textContent !== d[1]) { $('adTitle').textContent = d[1]; $('adText').textContent = d[2]; }
-    $('adPrice').textContent = d[5] === 'both' ? inr(K.price.junior) + ' up to UK 5, then ' + inr(K.price.adult) : inr(K.price[d[5]]);
-    $('age').setAttribute('aria-valuetext', a + ' years. ' + d[1]);
-  }
-  $('age').addEventListener('input', setAge); setAge();
-
   /* ---------- size finder ---------- */
   CHART.forEach(function (r) { $('chart').append(el('tr', {}, [el('td', { textContent: r[0] }), el('td', { textContent: r[1] }), el('td', { textContent: r[2].toFixed(1) + ' cm' })])); });
   function setFit() {
@@ -147,183 +133,195 @@
     $('cmOut').textContent = cm.toFixed(1) + ' cm';
     [].forEach.call($('chart').children, function (n, k) { n.classList.toggle('me', k === i); });
     var who = r && Object.keys(RANGE).filter(function (w) { return r[0] >= RANGE[w][0] && r[0] <= RANGE[w][1]; }).map(function (w) { return WHO[w].toLowerCase(); });
-    $('fitOut').textContent = r ? 'You are a UK ' + r[0] + ', EU ' + r[1] + '. We make it for ' + who.join(' and ') + '.' : 'That is longer than our biggest size, UK 12.';
+    $('fitUk').textContent = r ? r[0] : '12+';
+    $('fitOut').textContent = r ? 'EU ' + r[1] + '. We make it for ' + who.join(' and ') + '.' : 'That is longer than our biggest size, UK 12.';
   }
   $('cm').addEventListener('input', setFit); setFit();
 
-  /* ---------- make your own ---------- */
-  var PARTS = [['knit', 'Knit'], ['bars', 'Bars'], ['sole', 'Sole'], ['trim', 'Laces and lining']];
-  var SW = [['Pomegranate', '#8E0E24'], ['Indigo', '#1C3A92'], ['Leaf', '#0E5A41'], ['Plum', '#592468'], ['Saffron', '#F0730A'], ['Rose', '#EE93A3'], ['Silver', '#ECEDEF'], ['Kohl', '#1B191C']];
-  var ROOM = ['anar', 'neel', 'neem', 'jamun', 'kesar', 'gulaab', 'chandi', 'kohl'];
-  var mine = { knit: 2, bars: 4, sole: 6, trim: 7 };
+  /* ---------- make yours: three tinted layers over one photo ---------- */
+  var PARTS = [['suede', 'Suede'], ['lace', 'Leather'], ['sole', 'Sole']];
+  var SW = [['Espresso', '#3E241D'], ['Cherry', '#A3182B'], ['Mango', '#EFA21F'], ['Pistachio', '#8DA877'], ['Ink', '#23407F'], ['Plum', '#56276F'], ['Blush', '#EBB6BA'], ['Chalk', '#F1ECE2']];
+  var SOFT = [['Ice', '#BFD3E6'], ['Blush', '#F0BFC2'], ['Butter', '#F4D982'], ['Lilac', '#C9B3E6'], ['Mint', '#BFDCC4'], ['Olive', '#667A41'], ['Tomato', '#E2503A'], ['Chalk', '#F1ECE2']];
+  var SOLES = [['Cream', '#E9E2D5'], ['White', '#FAFAF8'], ['Ice', '#C5D7E7'], ['Butter', '#F3DE9F'], ['Blush', '#F0C9CA'], ['Gum', '#B9804B'], ['Espresso', '#4A2E26'], ['Pistachio', '#A9BF94']];
+  var SETS = { suede: SW, lace: SOFT, sole: SOLES }, mine = { suede: 1, lace: 3, sole: 0 };
+  var cv = $('makeCanvas'), cx = cv.getContext('2d'), tmp = document.createElement('canvas'), tx = tmp.getContext('2d'), art = null;
+  tmp.width = cv.width; tmp.height = cv.height;
+  function mix(a, b, k) { // blend two hex colours
+    var h = function (c, i) { return parseInt(c.substr(i, 2), 16); };
+    return '#' + [1, 3, 5].map(function (i) { return Math.round(h(a, i) * (1 - k) + h(b, i) * k).toString(16).padStart(2, '0'); }).join('');
+  }
   PARTS.forEach(function (p) {
-    var name = el('span', { textContent: SW[mine[p[0]]][0] });
-    var row = el('div', { className: 'sw' }, SW.map(function (c, i) {
-      return el('label', { title: c[0] }, [el('input', { type: 'radio', name: 'part-' + p[0], value: String(i), checked: mine[p[0]] === i, 'aria-label': c[0], onchange: function () { mine[p[0]] = i; name.textContent = c[0]; paintMine(); } }), el('i', { style: { '--c': c[1] } })]);
+    var set = SETS[p[0]], name = el('span', { textContent: set[mine[p[0]]][0] });
+    var row = el('div', { className: 'sw' }, set.map(function (c, i) {
+      return el('label', { title: c[0] }, [el('input', { type: 'radio', name: 'part-' + p[0], value: String(i), checked: mine[p[0]] === i, 'aria-label': c[0], onchange: function () { mine[p[0]] = i; name.textContent = c[0]; paint(); } }), el('i', { style: { '--c': c[1] } })]);
     }));
-    $('parts').append(el('fieldset', { className: 'part' }, [el('legend', {}, [p[1], name]), row]));
+    $('swatches').append(el('fieldset', { className: 'part' }, [el('legend', {}, [p[1], name]), row]));
   });
   $('makePrice').textContent = inr(K.price.custom);
-  var myColors = function () { var o = {}; PARTS.forEach(function (p) { o[p[0]] = SW[mine[p[0]]][1]; }); return o; };
-  function paintMine(now) {
-    var r = byId(ROOM[mine.knit]);
-    $('make').style.setProperty('--room', r.room); $('make').style.setProperty('--on', r.text);
-    if (shoe && where === 'make') { shoe.colors(myColors(), now); wake(); }
+  function paint() {
+    var su = SW[mine.suede][1], le = SOFT[mine.lace][1];
+    var dark = mine.lace === 5 || mine.lace === 6;
+    $('make').style.setProperty('--room', dark ? mix(le, '#ffffff', .68) : le);
+    $('make').style.setProperty('--kink', mine.suede > 5 ? '#2B1712' : su);
+    $('makeName').textContent = SW[mine.suede][0];
+    $('makeName').style.setProperty('--n', Math.min(17, 84 / SW[mine.suede][0].length));
+    cv.setAttribute('aria-label', 'Your sneaker: ' + noteOf());
+    if (!art) return;
+    cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(art.base, 0, 0);
+    PARTS.forEach(function (p) {
+      var c = SETS[p[0]][mine[p[0]]][1];
+      tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, tmp.width, tmp.height); tx.drawImage(art[p[0]], 0, 0);
+      tx.globalCompositeOperation = 'multiply'; tx.fillStyle = mix(c, '#ffffff', .03); tx.fillRect(0, 0, tmp.width, tmp.height);
+      tx.globalCompositeOperation = 'destination-in'; tx.drawImage(art[p[0]], 0, 0);
+      cx.drawImage(tmp, 0, 0);
+    });
+  }
+  function noteOf() { return PARTS.map(function (p) { return SETS[p[0]][mine[p[0]]][0] + ' ' + p[1].toLowerCase(); }).join(', '); }
+  function loadArt() {
+    var names = ['base', 'suede', 'lace', 'sole'];
+    return Promise.all(names.map(function (n) {
+      return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = 'assets/img/' + (n === 'base' ? n : 'part-' + n) + '.webp'; });
+    })).then(function (a) { art = {}; names.forEach(function (n, i) { art[n] = a[i]; }); paint(); }).catch(function () {
+      var i = new Image(); i.onload = function () { cx.drawImage(i, 0, 0); }; i.src = 'assets/img/gulkand.webp';
+    });
   }
   $('makeAdd').addEventListener('click', function () {
-    var r = byId(ROOM[mine.knit]), img = 'assets/img/' + r.id + '.webp';
-    if (shoe && where === 'make') img = snapshot();
-    openPick({ custom: true, name: 'Yours', note: PARTS.map(function (p) { return SW[mine[p[0]]][0] + ' ' + p[1].toLowerCase(); }).join(', '), room: r.room, img: img });
+    var img = 'assets/img/kaapi-s.webp';
+    try { var o = el('canvas', { width: 520, height: 246 }); o.getContext('2d').drawImage(cv, 0, 0, 520, 246); img = o.toDataURL('image/webp', .85); } catch (e) { /* opened as a file: the browser blocks reading the canvas */ }
+    openPick({ custom: true, name: 'Yours', note: noteOf(), room: $('make').style.getPropertyValue('--room'), img: img });
+  });
+  paint();
+  new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { o.disconnect(); loadArt(); } }, { rootMargin: '100% 0px' }).observe($('make'));
+
+  /* ---------- motion ---------- */
+  var still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 821px)');
+  var track = $('track'), canMove = window.gsap && window.ScrollTrigger;
+
+  function jump(i) {
+    if (root.classList.contains('live') && wide.matches) {
+      var r = $('range'), y = r.getBoundingClientRect().top + scrollY + (r.offsetHeight - innerHeight) * i / (cards.length - 1);
+      if (lenis) lenis.scrollTo(y, { duration: 1.4 }); else scrollTo(0, y);
+    } else track.scrollTo({ left: cards[i].offsetLeft - (track.clientWidth - cards[i].offsetWidth) / 2, behavior: still.matches ? 'auto' : 'smooth' });
+  }
+  // Smooth links. If the page was still settling on the way, a second hop lands it exactly.
+  function glide(node, again) {
+    lenis.scrollTo(node, { duration: again ? .4 : 1.5, onComplete: function () {
+      if (!again && Math.abs(node.getBoundingClientRect().top) > 3) glide(node, true);
+    } });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]'), node = a && document.querySelector(a.getAttribute('href'));
+    if (!node || !lenis || a.className === 'skip') return;
+    e.preventDefault(); lenis.start(); glide(node);
+    history.replaceState(null, '', a.getAttribute('href'));
+    node.setAttribute('tabindex', '-1'); node.focus({ preventScroll: true });
+  });
+  track.addEventListener('scroll', function () { // phones swipe the row
+    var mid = track.scrollLeft + track.clientWidth / 2, best = 0;
+    cards.forEach(function (c, i) { if (c.offsetLeft < mid) best = i; });
+    mark(best);
+  }, { passive: true });
+
+  if (!canMove) return;
+  gsap.registerPlugin(ScrollTrigger);
+  // Where each exploded layer sits in its 1080 x 1080 photo, and how far it moves to close up.
+  var BOX = [[313, 43, 793, 129], [431, 130, 676, 337], [92, 290, 998, 592], [96, 615, 988, 729], [84, 745, 1002, 904], [81, 907, 1004, 1040]];
+  var SHUT = [[0, 270], [26, 205], [0, 72], [0, -110], [0, -170], [0, -292]];
+  var layer = [];
+  document.querySelectorAll('#layers img').forEach(function (n) {
+    var i = +n.dataset.l, b = BOX[i]; layer[i] = n;
+    n.style.left = b[0] / 10.8 + '%'; n.style.top = b[1] / 10.8 + '%'; n.style.width = (b[2] - b[0]) / 10.8 + '%';
   });
 
-  /* ---------- 3D: one canvas, moved to whichever section is on screen ---------- */
-  var shoe = null, where = null, raf = 0, last = 0, vis = { hero: true, make: false };
-  var still = matchMedia('(prefers-reduced-motion: reduce)');
-  var narrow = matchMedia('(max-width: 860px)');
-  var hero = $('top'), stage = $('heroStage'), word = document.querySelector('.word');
-  var beats = [].slice.call(document.querySelectorAll('.beat'));
-  var P = 0, target = 0, turn = { y: -.55, x: .16, vy: 0, drag: false };
+  gsap.matchMedia().add({ ok: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 821px)' }, function (ctx) {
+    if (!ctx.conditions.ok) return;
+    var W = ctx.conditions.wide;
+    root.classList.add('live');
+    lenis = window.Lenis ? new Lenis({ lerp: .09 }) : null;
+    var tick = function (t) { lenis.raf(t * 1000); };
+    if (lenis) { lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0); }
 
-  // progress, rotation x y z, position x y (share of view), width (share of view)
-  var WIDE = [
-    [0, .1, .42, 0, 0, .03, .56], [.1, .1, .42, 0, 0, .03, .56],
-    [.27, .22, -.42, .1, .27, -.02, .98], [.4, .28, -.55, .12, .27, -.02, 1],
-    [.54, -.95, .5, .32, -.24, 0, .6], [.66, -1, .62, .3, -.24, 0, .6],
-    [.8, .18, 2.62, 0, .22, 0, .54], [1, .2, 5.6, 0, .22, 0, .54]
-  ];
-  var TALL = [
-    [0, .1, .42, 0, 0, .12, .88], [.1, .1, .42, 0, 0, .12, .88],
-    [.27, .25, -.5, .1, .12, .16, 1.5], [.4, .3, -.62, .12, .12, .16, 1.55],
-    [.54, -.95, .5, .32, 0, .16, .92], [.66, -1, .62, .3, 0, .16, .94],
-    [.8, .18, 2.62, 0, 0, .16, .88], [1, .2, 5.6, 0, 0, .16, .88]
-  ];
-  var BANDS = [[-1, 0, .07, .13], [.2, .26, .38, .44], [.49, .55, .65, .7], [.76, .81, 2, 3]];
-  var TOUR = [[0, 'anar'], [.79, 'neel'], [.86, 'neem'], [.93, 'jamun']];
-  var smooth = function (a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-  var tour = '';
+    /* arrival, once */
+    if (scrollY < 40) {
+      gsap.from('.letters i', { yPercent: 118, duration: 1.3, ease: 'expo.out', stagger: .07 });
+      gsap.from('#shoebox', { yPercent: -90, rotation: -24, duration: 1.7, ease: 'expo.out', delay: .25 });
+      gsap.from('#intro', { autoAlpha: 0, duration: .8, delay: 1 });
+    }
 
-  function heroFrame(p) {
-    var F = narrow.matches ? TALL : WIDE, i = 1;
-    while (i < F.length - 1 && p > F[i][0]) i++;
-    var a = F[i - 1], b = F[i], k = i === F.length - 1 ? (p - a[0]) / (b[0] - a[0]) : smooth(a[0], b[0], p);
-    var v = function (n) { return a[n] + (b[n] - a[n]) * k; };
-    if (shoe && where === 'hero') Object.assign(shoe.pose, { rx: v(1), ry: v(2), rz: v(3), x: v(4), y: v(5), s: narrow.matches ? v(6) : v(6) * Math.min(1, stage.clientHeight * 1.9 / stage.clientWidth) });
-    word.style.opacity = 1 - smooth(.09, .2, p);
-    word.style.transform = 'translateY(' + (-62 - smooth(.05, .2, p) * 22) + '%)';
-    beats.forEach(function (n, j) {
-      var B = BANDS[j], o = smooth(B[0], B[1], p) * (1 - smooth(B[2], B[3], p));
-      if (n._o === o) return; n._o = o;
-      n.style.opacity = o; n.style.visibility = o > .01 ? 'visible' : 'hidden';
-      n.style.transform = 'translateY(' + (p < B[1] ? (1 - o) * 28 : (o - 1) * 28) + 'px)';
+    /* hero: turn, open, explain, close */
+    var pct = function (v, i, axis) { return v / (axis ? BOX[i][3] - BOX[i][1] : BOX[i][2] - BOX[i][0]) * 100; };
+    var shut = function (i) { return { xPercent: pct(SHUT[i][0], i, 0), yPercent: pct(SHUT[i][1], i, 1) }; };
+    layer.forEach(function (n, i) { gsap.set(n, shut(i)); });
+    gsap.set(layer[0], { autoAlpha: 0 }); gsap.set('#layers', { autoAlpha: 0 }); gsap.set('#side', { autoAlpha: 0 });
+    var side = W ? 21 : 0, steps = gsap.utils.toArray('.parts li');
+    var t = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#top', start: 'top top', end: 'bottom bottom', scrub: W ? .6 : .3, invalidateOnRefresh: true } });
+    t.to('#intro', { autoAlpha: 0, y: -40, duration: .45 }, .1)
+      .to('.letters i', { y: function (i) { return -innerHeight * (.95 + Math.abs(2 - i) * .16); }, duration: 1.35, ease: 'power1.in' }, .15)
+      .fromTo('#quarter', { rotation: 0, scale: 1, xPercent: 0, yPercent: 0 }, { rotation: 34, scale: .84, yPercent: 0, duration: 1.3, ease: 'power1.inOut', immediateRender: false }, .1)
+      .to('#quarter', { autoAlpha: 0, duration: .22 }, 1.2)
+      .fromTo('#side', { rotation: -9, scale: W ? 1.28 : 1.06 }, { rotation: 0, scale: W ? 1.32 : 1.08, duration: .4, ease: 'power2.out' }, 1.12)
+      .to('#side', { scale: 1, duration: .26, ease: 'power1.in' }, 1.54)
+      .to('#side', { autoAlpha: 1, duration: .2 }, 1.12)
+      .fromTo('#shadow', { opacity: 0 }, { opacity: .8, duration: .4 }, 1.3)
+      .set('#layers', { autoAlpha: 1 }, 1.78)
+      .to('#side', { autoAlpha: 0, duration: .16 }, 1.8)
+      .to('#shadow', { opacity: 0, duration: .3 }, 1.8)
+      .to(layer[0], { autoAlpha: 1, duration: .3 }, 1.95)
+      .to(layer, { xPercent: 0, yPercent: 0, duration: 1, ease: 'power2.inOut' }, 1.8)
+      .to('#shoebox', { xPercent: -50 + side, yPercent: W ? -48 : -63, scale: W ? 1.06 : .86, duration: 1, ease: 'power1.inOut' }, 1.8)
+      .set('.parts', { autoAlpha: 1 }, 2.4);
+    steps.forEach(function (s, i) {
+      var a = 2.65 + i * .62;
+      t.fromTo(s, { autoAlpha: 0, y: 46 }, { autoAlpha: 1, y: 0, duration: .16, ease: 'power2.out', immediateRender: false }, a)
+        .to(layer[i], { xPercent: W ? -9 : 0, scale: 1.09, duration: .2, ease: 'power2.out' }, a)
+        .to(layer.filter(function (n, k) { return k !== i; }), { opacity: .4, duration: .18 }, a)
+        .to(s, { autoAlpha: 0, y: -46, duration: .14 }, a + .48)
+        .to(layer[i], { xPercent: 0, scale: 1, duration: .16 }, a + .48)
+        .to(layer, { opacity: 1, duration: .1 }, a + .52);
     });
-    var id = TOUR.reduce(function (c, s) { return p >= s[0] ? s[1] : c; }, 'anar');
-    if (id !== tour) {
-      tour = id; var s = byId(id);
-      hero.style.setProperty('--room', s.room); hero.style.setProperty('--on', s.text);
-      if (shoe && where === 'hero') shoe.colors(s.c);
-    }
-  }
-  function readScroll() {
-    var r = hero.getBoundingClientRect(), d = r.height - innerHeight;
-    target = d > 0 ? Math.max(0, Math.min(1, -r.top / d)) : 0;
-    $('nav').classList.toggle('solid', r.bottom <= 80);
-    if (root.classList.contains('live') && vis.hero) wake();
-  }
-  addEventListener('scroll', readScroll, { passive: true });
+    var z = 2.65 + 6 * .62 + .05;
+    layer.forEach(function (n, i) { t.to(n, Object.assign({ duration: .6, ease: 'power3.in' }, shut(i)), z); });
+    t.to(layer[0], { autoAlpha: 0, duration: .2 }, z + .4)
+      .to('#shoebox', { xPercent: -50, yPercent: W ? -40 : -44, scale: W ? 1.25 : 1.02, duration: .6, ease: 'power2.inOut' }, z)
+      .to('#side', { autoAlpha: 1, duration: .1 }, z + .56)
+      .set('#layers', { autoAlpha: 0 }, z + .68)
+      .to('#stage', { backgroundColor: '#2B1712', duration: .3 }, z + .5)
+      .fromTo('#side', { scale: 1 }, { scale: 1.05, duration: .12, ease: 'power2.out', immediateRender: false }, z + .62)
+      .to('#side', { scale: 1, duration: .3 }, z + .74)
+      .fromTo('#outro', { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: .35, ease: 'power2.out' }, z + .65)
+      .to({}, { duration: .55 }, z + 1);
 
-  function mount(name) {
-    if (!shoe || where === name) return;
-    where = name;
-    var box = $(name === 'hero' ? 'heroMount' : 'makeMount');
-    if (name === 'make') box.replaceChildren(shoe.canvas); else box.append(shoe.canvas);
-    size();
-    if (name === 'make') { shoe.colors(myColors(), true); } else shoe.colors(byId(tour || 'anar').c, true);
-    wake();
-  }
-  function size() {
-    if (!shoe || !where) return;
-    var box = shoe.canvas.parentNode;
-    shoe.resize(box.clientWidth, box.clientHeight, Math.min(devicePixelRatio || 1, narrow.matches ? 1.75 : 2));
-    wake();
-  }
-  function makePose() {
-    Object.assign(shoe.pose, narrow.matches ? { rx: turn.x, ry: turn.y, rz: 0, x: 0, y: -.03, s: .82 } : { rx: turn.x, ry: turn.y, rz: 0, x: -.17, y: 0, s: .5 });
-  }
-  function wake() { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-  function frame(now) {
-    raf = 0;
-    var dt = Math.min(.05, (now - last) / 1000), go = false; last = now;
-    if (vis.hero && root.classList.contains('live')) {
-      P += (target - P) * (1 - Math.exp(-dt * 9));
-      if (Math.abs(target - P) < .0002) P = target; else go = true;
-      heroFrame(P);
+    /* the shoe leans towards the pointer at rest */
+    var lean = null;
+    if (W && matchMedia('(hover: hover)').matches) {
+      var qx = gsap.quickTo('#shoebox', 'x', { duration: 1, ease: 'power3' }), qy = gsap.quickTo('#shoebox', 'y', { duration: 1, ease: 'power3' });
+      lean = function (e) { qx((e.clientX / innerWidth - .5) * 34); qy((e.clientY / innerHeight - .5) * 26); };
+      $('stage').addEventListener('pointermove', lean);
     }
-    if (where === 'make' && vis.make) {
-      if (!turn.drag && Math.abs(turn.vy) > .02) { turn.y += turn.vy * dt; turn.vy *= Math.exp(-dt * 3); go = true; }
-      makePose();
-    }
-    if (shoe && where && vis[where] && shoe.render(1 - Math.exp(-dt * 6))) go = true;
-    if (go) raf = requestAnimationFrame(frame);
-  }
-  function snapshot() {
-    // Draw and read in the same task, then shrink so it fits in saved storage.
-    makePose(); shoe.render(1);
-    var c = shoe.canvas, w = Math.min(c.width * (narrow.matches ? 1 : .6), c.height * 1.3), h = w / 1.3, sx = narrow.matches ? (c.width - w) / 2 : Math.max(0, c.width * .33 - w / 2);
-    var o = el('canvas', { width: 520, height: 400 });
-    o.getContext('2d').drawImage(c, sx, (c.height - h) / 2, w, h, 0, 0, 520, 400);
-    return o.toDataURL('image/webp', .85);
-  }
 
-  var mk = $('makeMount'), px = 0, py = 0, pt = 0;
-  mk.append(el('img', { src: 'assets/img/neem.webp', alt: '', loading: 'lazy' }));
-  mk.addEventListener('pointerdown', function (e) { turn.drag = true; turn.vy = 0; px = e.clientX; py = e.clientY; pt = e.timeStamp; mk.setPointerCapture(e.pointerId); });
-  mk.addEventListener('pointermove', function (e) {
-    if (!turn.drag) return;
-    var dx = (e.clientX - px) * .009, ms = Math.max(1, e.timeStamp - pt);
-    turn.y += dx; turn.vy = Math.max(-6, Math.min(6, dx / ms * 1000));
-    if (e.pointerType === 'mouse') turn.x = Math.max(-1.2, Math.min(1.4, turn.x + (e.clientY - py) * .007));
-    px = e.clientX; py = e.clientY; pt = e.timeStamp; wake();
+    /* range: the row slides sideways while names and shoes move at their own speed */
+    if (W) {
+      var n = cards.length, len = function () { return innerWidth * (n - 1); };
+      var h = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#range', start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true, onUpdate: function (s) { mark(Math.round(s.progress * (n - 1))); } } });
+      h.to(track, { x: function () { return -len(); }, duration: n - 1 }, 0);
+      cards.forEach(function (c, i) {
+        var name = c.querySelector('h3'), img = c.querySelector('img');
+        gsap.set(name, { yPercent: -50 }); gsap.set(img, { xPercent: -50, yPercent: -50 });
+        if (i) h.fromTo(name, { xPercent: 42 }, { xPercent: 0, duration: 1 }, i - 1).fromTo(img, { x: function () { return innerWidth * .3; }, rotation: 16 }, { x: 0, rotation: 0, duration: 1 }, i - 1);
+        if (i < n - 1) h.fromTo(name, { xPercent: 0 }, { xPercent: -42, duration: 1, immediateRender: false }, i).fromTo(img, { x: 0, rotation: 0 }, { x: function () { return -innerWidth * .3; }, rotation: -16, duration: 1, immediateRender: false }, i);
+      });
+    }
+
+    /* photos settle inside their frames */
+    gsap.utils.toArray('.ph img').forEach(function (n) { gsap.fromTo(n, { scale: 1.28, yPercent: -5 }, { scale: 1, yPercent: 0, ease: 'none', scrollTrigger: { trigger: n.parentNode, start: 'top bottom', end: 'bottom 60%', scrub: true } }); });
+    gsap.fromTo('#makeCanvas', { xPercent: -26, rotation: -8 }, { xPercent: 0, rotation: 0, ease: 'none', scrollTrigger: { trigger: '#make', start: 'top 90%', end: 'top 10%', scrub: true } });
+    gsap.fromTo('.foot-shoe', { yPercent: 40, rotation: 22 }, { yPercent: 0, rotation: -8, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+
+    return function () {
+      if (lean) $('stage').removeEventListener('pointermove', lean);
+      if (lenis) { gsap.ticker.remove(tick); lenis.destroy(); lenis = null; }
+      root.classList.remove('live');
+    };
   });
-  ['pointerup', 'pointercancel'].forEach(function (n) { mk.addEventListener(n, function (e) { if (still.matches || e.timeStamp - pt > 80) turn.vy = 0; turn.drag = false; wake(); }); });
-  mk.addEventListener('keydown', function (e) {
-    var d = { ArrowLeft: -.3, ArrowRight: .3 }[e.key]; if (!d) return;
-    e.preventDefault(); turn.y += d; wake();
-  });
-
-  var booting = null;
-  function boot() {
-    return booting || (booting = new Promise(function (ok, no) {
-      var s = el('script', { src: 'assets/js/shoe3d.js' }); s.onload = ok; s.onerror = no; document.head.append(s);
-    }).then(function () { return window.Shoe3D.createShoe({ base: 'assets/model/' }); }).then(function (o) {
-      shoe = o;
-      shoe.canvas.addEventListener('webglcontextlost', function () { shoe = null; where = null; root.classList.remove('live', 'ready'); });
-      place();
-      requestAnimationFrame(function () { root.classList.add('ready'); });
-    }).catch(function () { root.classList.remove('live'); clearHero(); }));   // still photos take over
-  }
-  function clearHero() {
-    beats.concat(word).forEach(function (n) { n.removeAttribute('style'); n._o = null; });
-    hero.removeAttribute('style'); tour = '';
-  }
-  function place() { if (vis.make) mount('make'); else if (vis.hero && root.classList.contains('live')) mount('hero'); }
-
-  new IntersectionObserver(function (es) {
-    es.forEach(function (e) { vis[e.target === hero ? 'hero' : 'make'] = e.isIntersecting; });
-    if (vis.make) boot();
-    place(); wake();
-  }, { rootMargin: '20% 0px' }).observe(hero);
-  var mo = new IntersectionObserver(function (es) {
-    vis.make = es[0].isIntersecting; if (vis.make) boot(); place(); wake();
-  }, { rootMargin: '40% 0px' });
-  mo.observe($('make'));
-
-  function mode() {
-    if (still.matches || location.protocol === 'file:') { root.classList.remove('live'); clearHero(); }
-    else { root.classList.add('live'); heroFrame(P); boot(); }
-    readScroll(); place();
-  }
-  still.addEventListener('change', mode);
-  addEventListener('resize', function () { size(); readScroll(); });
-  document.addEventListener('visibilitychange', wake);
-  paintMine(true); mode();
+  if (document.fonts) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
 }());

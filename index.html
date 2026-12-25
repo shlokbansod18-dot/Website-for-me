@@ -3,177 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KADAM | Sneakers for every step from 10 to 60</title>
-<meta name="description" content="One light knit sneaker in eight deep colours, made for women, men and juniors aged 10 to 60. From ₹5,999, in standard and wide.">
-<meta name="theme-color" content="#5B0E20">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>KADAM | Suede and leather sneakers, ages 10 to 60</title>
+<meta name="description" content="One low-top in six colours you can taste. Hairy suede, soft leather, a chunky sole. For women, men and juniors aged 10 to 60, from ₹5,999.">
+<meta name="theme-color" content="#BFD3E6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<!-- DEPLOY STEP: change these two to full web addresses once the site has a domain. -->
-<meta property="og:title" content="KADAM | Sneakers for every step from 10 to 60">
-<meta property="og:image" content="assets/img/lineup.webp">
+<!-- DEPLOY STEP: change this to a full web address once the site has a domain. -->
+<meta property="og:title" content="KADAM | Suede and leather sneakers, ages 10 to 60">
+<meta property="og:image" content="assets/img/woman.webp">
 <link rel="icon" type="image/svg+xml" href="assets/img/mark.svg">
-<link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/anar.webp" as="image">
+<link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/quarter.webp" as="image">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/vendor/gsap.min.js" defer></script>
+<script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="assets/js/vendor/lenis.min.js" defer></script>
 <script src="assets/js/range.js" defer></script>
 <script src="assets/js/main.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the shoes</a>
+<a class="skip" href="#range">Skip to the shoes</a>
+<svg width="0" height="0" class="defs" aria-hidden="true"><symbol id="wave" viewBox="0 0 724 218"><path d="M12 162C60 140 240 10 340 10c60-2 45 74 85 76 55 0 175-46 243-74l44 30C600 80 520 190 430 200c-55 6-45-62-92-63-48 1-68 70-198 70C60 205 0 180 12 162Z"/></symbol></svg>
 
 <header class="nav" id="nav">
-  <a class="logo" href="#top" aria-label="Kadam, back to top">
-    <svg viewBox="0 0 40 32" aria-hidden="true"><path d="M9 2h7a3 3 0 0 1 2.900 3.800l-5.500 22A3 3 0 0 1 10.500 30h-7A3 3 0 0 1 .600 26.200l5.500-22A3 3 0 0 1 9 2Zm18 6h6a3 3 0 0 1 2.900 3.800l-4 16A3 3 0 0 1 29 30h-6a3 3 0 0 1-2.900-3.800l4-16A3 3 0 0 1 27 8Z"/></svg>
-    <span>Kadam</span>
-  </a>
-  <nav id="menu" aria-label="Main">
-    <a href="#shoes">Shoes</a>
-    <a href="#make">Make your own</a>
-    <a href="#ages">Ages 10 to 60</a>
-    <a href="#fit">Find your size</a>
+  <a class="brand" href="#top" aria-label="Kadam, back to top"><svg aria-hidden="true"><use href="#wave"/></svg><span>Kadam</span></a>
+  <nav class="menu" id="menu" aria-label="Main">
+    <a href="#range">Shoes</a><a href="#people">Who it’s for</a><a href="#make">Make yours</a><a href="#fit">Find your size</a>
   </nav>
-  <button class="bag-btn" id="bagOpen" type="button">Bag <span id="bagCount" aria-live="polite">0</span></button>
   <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <button class="bag-btn" id="bagOpen" type="button">Bag <b id="bagCount">0</b></button>
 </header>
 
-<main id="main" tabindex="-1">
+<main>
+  <section class="hero" id="top" aria-labelledby="heroH">
+    <div class="stage" id="stage">
+      <h1 class="word" id="heroH"><span class="sr">Kadam. Suede and leather sneakers for ages 10 to 60.</span><span class="letters" aria-hidden="true"><i>K</i><i>A</i><i>D</i><i>A</i><i>M</i></span></h1>
 
-  <section class="hero" id="top" aria-label="Meet the Kadam">
-    <div class="stage" id="heroStage">
-      <p class="word" aria-hidden="true">Kadam</p>
-      <img class="poster" src="assets/img/anar.webp" width="997" height="715" alt="Pomegranate red knit sneaker with a white sole and two pale bars on the side" fetchpriority="high">
-      <div class="mount" id="heroMount" aria-hidden="true"></div>
-      <div class="beat beat-0">
-        <h1>Sneakers for every step from 10 to 60.</h1>
-        <div class="beat-side">
-          <p>One light knit shoe. Women, men and juniors.</p>
-          <a class="btn btn-hot" href="#shoes">See the shoes</a>
+      <div class="shoebox" id="shoebox">
+        <div class="shadow" id="shadow"></div>
+        <div class="layers" id="layers" aria-hidden="true">
+          <img src="assets/img/layer-3.webp" data-l="3" alt=""><img src="assets/img/layer-4.webp" data-l="4" alt=""><img src="assets/img/layer-5.webp" data-l="5" alt=""><img src="assets/img/layer-1.webp" data-l="1" alt=""><img src="assets/img/layer-2.webp" data-l="2" alt=""><img src="assets/img/layer-0.webp" data-l="0" alt="">
         </div>
+        <img class="side" id="side" src="assets/img/kaapi.webp" width="1460" height="690" alt="">
+        <img class="quarter" id="quarter" src="assets/img/quarter.webp" width="964" height="842" alt="Kaapi, a low-top sneaker in espresso suede, off-white leather and ice blue, floating at an angle" fetchpriority="high">
       </div>
-      <div class="beat beat-1">
-        <h2>Knit that gives where you need it</h2>
-        <p>The upper is one soft piece of mesh. No hard seams to rub your little toe, and air gets in from every side.</p>
+
+      <div class="intro" id="intro">
+        <p class="lead">Suede you want to touch.<br>Colours you want to eat.</p>
+        <div class="intro-buy"><a class="btn" href="#range">See the six</a><span>From ₹5,999</span></div>
       </div>
-      <div class="beat beat-2">
-        <h2>Thick foam, low weight</h2>
-        <p>One block of foam from heel to toe, with a wide base so you stay steady. Made for full days on your feet.</p>
-      </div>
-      <div class="beat beat-3">
-        <h2>Eight colours, no quiet ones</h2>
-        <p>Anar, Neel, Kohl, Kesar, Neem, Chandi, Jamun, Gulaab. Even the silver one gets looked at.</p>
-      </div>
+
+      <ol class="parts" id="parts">
+        <li><h2>Flat laces</h2><p>Soft cotton, wide enough to stay tied through a whole school day.</p></li>
+        <li><h2>Mesh tongue</h2><p>Padded where it presses, open where it needs to breathe.</p></li>
+        <li><h2>Suede on leather</h2><p>Long-haired suede over soft grained leather. It looks better at month six than on day one.</p></li>
+        <li><h2>Cushioned insole</h2><p>Lifts out, so your own insoles fit too.</p></li>
+        <li><h2>Foam core</h2><p>Hidden inside the sole. All the comfort, none of the wobble.</p></li>
+        <li><h2>Stitched sole</h2><p>Thick rubber, sewn to the shoe as well as glued.</p></li>
+      </ol>
+
+      <div class="outro" id="outro"><p class="big">Six layers.<br>One good step.</p></div>
     </div>
   </section>
 
-  <section class="shoes" id="shoes" aria-labelledby="shoesH">
-    <div class="shoes-head wrap">
-      <h2 id="shoesH">One shoe. Eight&nbsp;colours.</h2>
-      <fieldset class="seg" id="who">
-        <legend>Show sizes and prices for</legend>
-        <label><input type="radio" name="who" value="women" checked><span>Women</span></label>
-        <label><input type="radio" name="who" value="men"><span>Men</span></label>
-        <label><input type="radio" name="who" value="junior"><span>Juniors</span></label>
-      </fieldset>
+  <section class="range" id="range" aria-labelledby="rangeH">
+    <div class="range-stage">
+      <div class="range-bar">
+        <h2 id="rangeH">The six</h2>
+        <fieldset class="seg" id="who"><legend class="sr">Show prices for</legend>
+          <label><input type="radio" name="who" value="women" checked><span>Women</span></label>
+          <label><input type="radio" name="who" value="men"><span>Men</span></label>
+          <label><input type="radio" name="who" value="junior"><span>Juniors</span></label>
+        </fieldset>
+      </div>
+      <div class="track" id="track"></div>
+      <div class="dots" id="dots" role="group" aria-label="Jump to a shoe"></div>
     </div>
-    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="people" id="people" aria-labelledby="peopleH">
+    <h2 class="big" id="peopleH">Ten years old.<br>Sixty years old.<br>Same shoe.</h2>
+    <div class="shots">
+      <figure class="shot s1"><div class="ph"><img src="assets/img/kid.webp" srcset="assets/img/kid-s.webp 720w, assets/img/kid.webp 1280w" sizes="(max-width:820px) 92vw, 34vw" width="1280" height="1589" loading="lazy" alt="A child in jeans standing on a wooden skateboard in pistachio green sneakers, seen from above"></div>
+        <figcaption><h3>10 to 16</h3><p>Leave a thumb’s width at the front. If they outgrow the pair in 90 days, the next size up is half price.</p><button class="link" type="button" data-pick="pista" data-who="junior">Pista for juniors</button></figcaption></figure>
+      <figure class="shot s2"><div class="ph"><img src="assets/img/woman.webp" srcset="assets/img/woman-s.webp 720w, assets/img/woman.webp 1280w" sizes="(max-width:820px) 92vw, 52vw" width="1280" height="1589" loading="lazy" alt="A woman in wide brown trousers walking towards the camera in cherry red sneakers"></div>
+        <figcaption><h3>17 to 45</h3><p>Works with office trousers at ten and with everything else after seven. Tight by evening? Try wide before you size up.</p><button class="link" type="button" data-pick="gulkand" data-who="women">Gulkand for women</button></figcaption></figure>
+      <figure class="shot s3"><div class="ph"><img src="assets/img/man.webp" srcset="assets/img/man-s.webp 720w, assets/img/man.webp 1280w" sizes="(max-width:820px) 92vw, 40vw" width="1280" height="1589" loading="lazy" alt="An older man in linen trousers sitting down in espresso brown sneakers"></div>
+        <figcaption><h3>46 to 60</h3><p>Feet get wider with the years, so start with wide. Ask for stretch laces and you only tie them once.</p><button class="link" type="button" data-pick="kaapi" data-who="men">Kaapi for men</button></figcaption></figure>
+    </div>
   </section>
 
   <section class="make" id="make" aria-labelledby="makeH">
-    <div class="make-mount" id="makeMount" tabindex="0" role="img" aria-label="Your shoe in 3D. Drag to turn it, or use the left and right arrow keys."></div>
-    <div class="make-panel">
-      <h2 id="makeH">Make your own</h2>
-      <p class="make-lede">Four parts, eight colours each. Drag the shoe to see it from every side.</p>
-      <div id="parts"></div>
-      <div class="make-buy">
-        <p><strong id="makePrice"></strong><br>Any size, made in 3 weeks</p>
-        <button class="btn btn-hot" id="makeAdd" type="button">Choose size</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="ages" id="ages" aria-labelledby="agesH">
-    <div class="wrap ages-head">
-      <h2 id="agesH">Same shoe at 10, same shoe at 60</h2>
-      <p>What changes is the size, the foam and the laces. Slide to an age and see what we would hand you.</p>
-    </div>
-    <div class="line" id="line" aria-hidden="true"></div>
-    <div class="wrap">
-      <div class="ruler">
-        <label for="age">Age</label>
-        <input id="age" type="range" min="10" max="60" value="28" step="1">
-        <div class="ticks" id="ticks" aria-hidden="true"></div>
-      </div>
-      <div class="advice" aria-live="polite">
-        <p class="advice-age" id="adAge">28</p>
-        <div>
-          <h3 id="adTitle"></h3>
-          <p id="adText"></p>
-        </div>
-        <dl>
-          <div><dt>Foam</dt><dd id="adFoam"></dd></div>
-          <div><dt>Laces</dt><dd id="adLace"></dd></div>
-          <div><dt>Price</dt><dd id="adPrice"></dd></div>
-        </dl>
-      </div>
+    <p class="make-name" id="makeName" aria-hidden="true"></p>
+    <canvas id="makeCanvas" width="1460" height="690" role="img" aria-label="Your sneaker design"></canvas>
+    <div class="panel">
+      <h2 id="makeH">Make yours</h2>
+      <div id="swatches"></div>
+      <div class="panel-buy"><strong id="makePrice"></strong><button class="btn" id="makeAdd" type="button">Choose size</button></div>
+      <p class="small">Made for you in three weeks.</p>
     </div>
   </section>
 
   <section class="fit" id="fit" aria-labelledby="fitH">
-    <div class="wrap fit-grid">
-      <div>
-        <h2 id="fitH">Stand on paper. Measure heel to toe.</h2>
-        <p>Do it in the evening, when feet are at their biggest. Use the longer foot.</p>
-        <p>Every size comes in standard and wide. Wide costs the same.</p>
-      </div>
-      <div class="fit-tool">
-        <label for="cm">Foot length</label>
-        <output class="fit-cm" id="cmOut" for="cm">25.0 cm</output>
-        <input id="cm" type="range" min="20" max="30" value="25" step="0.1">
-        <p class="fit-size" id="fitOut" aria-live="polite"></p>
-        <details>
-          <summary>See the full size chart</summary>
-          <table>
-            <thead><tr><th scope="col">UK / India</th><th scope="col">EU</th><th scope="col">Foot, up to</th></tr></thead>
-            <tbody id="chart"></tbody>
-          </table>
-        </details>
-      </div>
+    <div class="fit-l">
+      <h2 class="big" id="fitH">Find your size</h2>
+      <p>Stand on paper in the evening. Mark your heel and your longest toe. Measure the gap.</p>
+      <label for="cm">Foot length <output id="cmOut" for="cm"></output></label>
+      <input id="cm" type="range" min="20" max="30" value="25" step="0.1">
+      <details><summary>Full size chart</summary>
+        <table><thead><tr><th scope="col">UK / India</th><th scope="col">EU</th><th scope="col">Foot, up to</th></tr></thead><tbody id="chart"></tbody></table>
+      </details>
     </div>
+    <div class="fit-r"><p class="fit-uk"><small>UK</small><span id="fitUk"></span></p><p id="fitOut" aria-live="polite"></p></div>
   </section>
 
   <section class="ask" aria-labelledby="askH">
-    <div class="wrap ask-grid">
-      <h2 id="askH">Before you buy</h2>
-      <div class="faq">
-        <details open><summary>What if they don’t fit?</summary><p>Swap them within 30 days for another size or width. We pick up from your door and the swap is free.</p></details>
-        <details><summary>My child is still growing. Which size?</summary><p>Leave a thumb’s width at the front, about 1 cm. If they outgrow the pair within 90 days, the next size up is half price.</p></details>
-        <details><summary>Can I wash them?</summary><p>Yes. Take the laces out, wash cold in a bag, and dry them in the shade. No dryer, and no direct sun on the foam.</p></details>
-        <details><summary>How long does delivery take?</summary><p>Three to five days in most Indian cities. Delivery is free on every order. Pairs you design yourself take three weeks.</p></details>
-        <details><summary>How can I pay?</summary><p>UPI, cards, net banking, or cash on delivery. All prices are in rupees and include GST.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="last" aria-labelledby="lastH">
-    <img src="assets/img/pair.webp" width="2400" height="1250" loading="lazy" alt="A pair of saffron orange sneakers seen from above">
-    <div class="wrap">
-      <h2 id="lastH">Your next step is a good one</h2>
-      <a class="btn btn-ink" href="#shoes">See the shoes</a>
+    <h2 class="big" id="askH">Before you buy</h2>
+    <div class="faq">
+      <details open><summary>What if they don’t fit?</summary><p>Swap them within 30 days for another size or width. We pick up from your door and the swap is free.</p></details>
+      <details><summary>How do I look after suede?</summary><p>Let mud dry, then brush it off. Keep them out of the washing machine. A quick spray of suede protector before the rains helps a lot.</p></details>
+      <details><summary>Do you make wide sizes?</summary><p>Every size comes in standard and wide. Wide costs the same.</p></details>
+      <details><summary>How long does delivery take?</summary><p>Three to five days in most Indian cities, free on every order. Pairs you design yourself take three weeks.</p></details>
+      <details><summary>How can I pay?</summary><p>UPI, cards, net banking, or cash on delivery. All prices are in rupees and include GST.</p></details>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <div class="wrap">
-    <p class="foot-word" lang="hi">कदम</p>
-    <div class="foot-text">
-      <p>Kadam is Hindi for step. The two bars on the side are two of them.</p>
-      <p class="small">Kadam is a concept brand, and this shop is a demo. No orders are taken. 3D shoe adapted from <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe" rel="noopener">Materials Variants Shoe</a> by Shopify, used under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, with new colours and the original marks removed.</p>
-    </div>
+  <div class="foot-top">
+    <p class="big">Kadam means step.<br>Take a nice one.</p>
+    <a class="btn btn-ice" href="#range">See the six</a>
   </div>
+  <img class="foot-shoe" src="assets/img/quarter.webp" width="964" height="842" loading="lazy" alt="">
+  <p class="foot-word" lang="hi" aria-hidden="true">कदम</p>
+  <p class="small">Kadam is a concept brand and this shop is a demo, so no orders are taken. The shoes and photos were made with AI image tools.</p>
 </footer>
 
-<dialog class="pick" id="pick" aria-labelledby="pickName">
+<dialog class="pick" id="pick" aria-labelledby="pickName" data-lenis-prevent>
   <button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg></button>
   <div class="pick-room"><img id="pickImg" alt=""></div>
   <form class="pick-form" id="pickForm" method="dialog">
@@ -190,22 +156,21 @@
       <label><input type="radio" name="width" value="Wide"><span>Wide</span></label>
     </fieldset>
     <p class="err" id="pickErr" role="alert"></p>
-    <div class="pick-buy"><strong id="pickPrice"></strong><button class="btn btn-hot" type="submit">Add to bag</button></div>
+    <div class="pick-buy"><strong id="pickPrice"></strong><button class="btn" type="submit">Add to bag</button></div>
   </form>
 </dialog>
 
-<dialog class="bag" id="bag" aria-labelledby="bagH">
+<dialog class="bag" id="bag" aria-labelledby="bagH" data-lenis-prevent>
   <button class="x" type="button" data-close aria-label="Close bag"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg></button>
   <h2 id="bagH">Your bag</h2>
   <ul id="bagList"></ul>
-  <div class="bag-empty" id="bagEmpty"><p>Nothing in here yet. Pick a colour and it will show up here.</p><a class="btn btn-ink" href="#shoes" data-close>See the shoes</a></div>
+  <div class="bag-empty" id="bagEmpty"><p>Nothing in here yet. Pick a colour and it will show up here.</p><a class="btn" href="#range" data-close>See the six</a></div>
   <div class="bag-foot" id="bagFoot">
     <p><span>Total, with GST and delivery</span><strong id="bagTotal"></strong></p>
-    <button class="btn btn-hot" id="checkout" type="button">Go to checkout</button>
+    <button class="btn" id="checkout" type="button">Go to checkout</button>
     <p class="err" id="checkoutMsg" role="status"></p>
   </div>
 </dialog>
-
-<noscript><p class="noscript">Turn on JavaScript to choose sizes and use the bag.</p></noscript>
+<noscript><p class="noscript">Turn on JavaScript to see the range, choose sizes and use the bag.</p></noscript>
 </body>
 </html>
