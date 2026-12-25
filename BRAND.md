@@ -178,3 +178,43 @@ and CSS adds weave and sheen on top. See `assets/css/fabric.css` and the
 `<filter id="drape-*">` definitions in each page.
 
 Swapping in real photography is a direct replacement — see the README.
+
+### 7a. Garment flats
+
+Every product that has no photograph is drawn, not washed in colour. The
+fourteen flats live as `<symbol id="gm-*">` in the `svg-defs` block of each
+page and are placed with `<use href="#gm-shirt">` inside an `<svg class="flat">`.
+A `<use>` clone sits in a shadow tree, so a descendant selector cannot reach
+into it. The colourway therefore travels as custom properties, which do
+inherit across that boundary:
+
+```css
+.flat         { --cloth: url(#cloth-deep); --trim: url(#cloth-camel); --thread: #C28C6A; }
+.flat--camel  { --cloth: url(#cloth-camel); --trim: url(#cloth-ivory);  --thread: #6F472D; }
+.gm-b         { fill: var(--cloth); stroke: var(--thread); filter: url(#gm-weave); }
+```
+
+Five cloth gradients (`cloth-deep`, `cloth-camel`, `cloth-ivory`, `cloth-teal`,
+`cloth-navy`) and two filters do the rest: `gm-weave` displaces the path
+against a low-frequency fractal and composites a fine grain over it, and
+`gm-lift` is the single drop shadow that seats the garment on its plate.
+Keep the weave's `feDisplacementMap scale` at 3 or lower; above about 5 the
+outlines go ragged.
+
+The classes inside a symbol: `.gm-b` body cloth, `.gm-a` accent panels,
+`.gm-l` seam lines, `.gm-s` straps, `.gm-btn` buttons, `.gm-face` and
+`.gm-hand` for the watch.
+
+### 7b. The Regan photography
+
+Two real garments are shot, not drawn. `assets/img/regan/` holds
+`shirt-hero.png` and `jacket-hero.png`, cut out of their marketing posters
+by a numpy background mask, flood-filled and connected-component filtered in
+ImageMagick, then eroded and feathered in PIL and quantised to 256 colours
+with no dithering (87 KB and 126 KB, down from about 520 KB and 660 KB).
+Quantise without dithering: a dithered gradient bands visibly on the ivory
+panels.
+
+The six colourway tiles (`shirt-1..3.jpg`, `jacket-1..3.jpg`) are not keyed.
+Their backdrops are scaled per channel so every one lands on the same ivory
+`#F3EEE6`, which is what a real shop does and leaves no edge artefacts.

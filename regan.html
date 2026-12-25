@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELORA — Regan</title>
+<meta name="description" content="The Regan line: the two pieces Velora takes longest over, cut from cloth bought a year ahead and finished by one maker.">
+<meta name="theme-color" content="#1E0C1F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VELORA — Lookbook SS26">
+<meta property="og:description" content="The SS26 lookbook: fourteen pieces shot over two mornings in Porto, no steaming and no retouching of the fall of the cloth.">
+<!-- Everything this site loads is same-origin, so the policy can be tight.
+     The one inline script is pinned by hash; inline styles are allowed
+     because the scroll engine writes custom properties to style attributes.
+     frame-ancestors is header-only, so set X-Frame-Options at the host. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-Wu9F2d0fsKH6WLK6hLUkywOQEilO4eudl0mrb0Pya80='">
+<link rel="icon" type="image/png" href="assets/img/logo-mark.png">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/sections.css">
+<link rel="stylesheet" href="assets/css/fabric.css">
+<link rel="modulepreload" href="assets/js/main.js">
+<!-- Set before first paint: every state that only JS can undo
+     (the preloader, the reveal start states) is gated on this. -->
+<script>document.documentElement.classList.add('has-js');</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-ember" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#2A1029"/>
+      <stop offset="34%" stop-color="#8E6349"/>
+      <stop offset="66%" stop-color="#C28C6A"/>
+      <stop offset="100%" stop-color="#1E0C1F"/>
+    </linearGradient>
+    <linearGradient id="g-bone" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#F4EDE6"/>
+      <stop offset="45%" stop-color="#D9CCC0"/>
+      <stop offset="78%" stop-color="#8E6349"/>
+      <stop offset="100%" stop-color="#2A1029"/>
+    </linearGradient>
+    <linearGradient id="g-clay" x1="0" y1="0.15" x2="1" y2="0.9">
+      <stop offset="0%" stop-color="#1E0C1F"/>
+      <stop offset="40%" stop-color="#8E6349"/>
+      <stop offset="72%" stop-color="#DDA685"/>
+      <stop offset="100%" stop-color="#2A1029"/>
+    </linearGradient>
+    <linearGradient id="g-ash" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#351835"/>
+      <stop offset="48%" stop-color="#A890A2"/>
+      <stop offset="80%" stop-color="#5E325E"/>
+      <stop offset="100%" stop-color="#1E0C1F"/>
+    </linearGradient>
+    <linearGradient id="g-ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E0C1F"/>
+      <stop offset="52%" stop-color="#49204A"/>
+      <stop offset="86%" stop-color="#C28C6A"/>
+      <stop offset="100%" stop-color="#1E0C1F"/>
+    </linearGradient>
+
+    <!-- Cloth recipe, in three moves:
+         (1) low-frequency turbulence displaces the gradient into drape shapes,
+         (2) a second, softened turbulence is lit as a height field so the
+             folds gain relief without turning grainy,
+         (3) the lighting is blended back over the gradient (k3 keeps the
+             brand colour from washing out) and clipped to the drape. -->
+    <filter id="drape-a" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0038 0.0100" numOctaves="4" seed="11" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="150" xChannelSelector="R" yChannelSelector="G" result="draped"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0020 0.0068" numOctaves="3" seed="17" result="rel"/>
+      <feGaussianBlur in="rel" stdDeviation="1.4" result="relS"/>
+      <feDiffuseLighting in="relS" lighting-color="#ffffff" surfaceScale="2.4" diffuseConstant="1.0" result="lit">
+        <feDistantLight azimuth="118" elevation="56"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="draped" operator="arithmetic" k1="0.92" k2="0" k3="0.30" k4="-0.05" result="cloth"/>
+      <feComposite in="cloth" in2="draped" operator="in"/>
+    </filter>
+    <filter id="drape-b" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0068 0.0055" numOctaves="5" seed="29" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="185" xChannelSelector="R" yChannelSelector="B" result="draped"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0042 0.0026" numOctaves="3" seed="41" result="rel"/>
+      <feGaussianBlur in="rel" stdDeviation="1.6" result="relS"/>
+      <feDiffuseLighting in="relS" lighting-color="#ffffff" surfaceScale="2.8" diffuseConstant="1.0" result="lit">
+        <feDistantLight azimuth="142" elevation="52"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="draped" operator="arithmetic" k1="0.95" k2="0" k3="0.28" k4="-0.05" result="cloth"/>
+      <feComposite in="cloth" in2="draped" operator="in"/>
+    </filter>
+    <filter id="drape-c" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="turbulence" baseFrequency="0.0050 0.0125" numOctaves="3" seed="53" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="120" xChannelSelector="G" yChannelSelector="R" result="draped"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0030 0.0058" numOctaves="3" seed="61" result="rel"/>
+      <feGaussianBlur in="rel" stdDeviation="1.3" result="relS"/>
+      <feDiffuseLighting in="relS" lighting-color="#ffffff" surfaceScale="2.1" diffuseConstant="1.05" result="lit">
+        <feDistantLight azimuth="96" elevation="60"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="draped" operator="arithmetic" k1="0.90" k2="0" k3="0.32" k4="-0.05" result="cloth"/>
+      <feComposite in="cloth" in2="draped" operator="in"/>
+    </filter>
+    <filter id="drape-d" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0030 0.0150" numOctaves="4" seed="71" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="200" xChannelSelector="R" yChannelSelector="G" result="draped"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.0024 0.0080" numOctaves="3" seed="83" result="rel"/>
+      <feGaussianBlur in="rel" stdDeviation="1.5" result="relS"/>
+      <feDiffuseLighting in="relS" lighting-color="#ffffff" surfaceScale="2.6" diffuseConstant="1.0" result="lit">
+        <feDistantLight azimuth="128" elevation="54"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="draped" operator="arithmetic" k1="0.93" k2="0" k3="0.30" k4="-0.05" result="cloth"/>
+      <feComposite in="cloth" in2="draped" operator="in"/>
+    </filter>
+  <!-- ============ VELORA — GARMENT FLATS ============
+     Technical flats drawn as paths, filled with the same procedural
+     cloth the hero shaders use. No photography, no stock: the pieces
+     are the house's own drawings. ============================ -->
+<g id="gm-defs">
+  <linearGradient id="cloth-deep" x1="0" y1="0" x2="0.35" y2="1">
+    <stop offset="0" stop-color="#5E325E"/><stop offset="0.55" stop-color="#3C1B3C"/><stop offset="1" stop-color="#2A1029"/>
+  </linearGradient>
+  <linearGradient id="cloth-camel" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0" stop-color="#DDA685"/><stop offset="0.6" stop-color="#C28C6A"/><stop offset="1" stop-color="#8E6349"/>
+  </linearGradient>
+  <linearGradient id="cloth-ivory" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0" stop-color="#F6F1EA"/><stop offset="0.6" stop-color="#E2D5C7"/><stop offset="1" stop-color="#C3B4A4"/>
+  </linearGradient>
+  <linearGradient id="cloth-teal" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0" stop-color="#2E8E8C"/><stop offset="0.6" stop-color="#1F6E70"/><stop offset="1" stop-color="#114A4E"/>
+  </linearGradient>
+  <linearGradient id="cloth-navy" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0" stop-color="#2C3A52"/><stop offset="0.6" stop-color="#1C2739"/><stop offset="1" stop-color="#111825"/>
+  </linearGradient>
+  <filter id="gm-weave" x="-8%" y="-8%" width="116%" height="116%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.009 0.03" numOctaves="3" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.10 0" result="gg"/>
+    <feComposite in="gg" in2="d" operator="in" result="grain"/>
+    <feMerge><feMergeNode in="d"/><feMergeNode in="grain"/></feMerge>
+  </filter>
+  <filter id="gm-lift" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#120616" flood-opacity="0.55"/>
+  </filter>
+</g>
+  <symbol id="gm-shirt" viewBox="0 0 400 520">
+  <path class="gm-b" d="M172,108 L138,120 C116,164 92,234 74,290 L110,304 C126,266 140,230 150,210 L144,300 L138,404 C180,414 220,414 262,404 L256,300 L250,210 C260,230 274,266 290,304 L326,290 C308,234 284,164 262,120 L228,108 C216,126 184,126 172,108 Z"/>
+  <path class="gm-l" d="M172,108 L200,146 L228,108 M166,110 L162,136 L200,146 M234,110 L238,136 L200,146"/>
+  <path class="gm-l" d="M200,146 L203,404 M213,147 L216,403"/>
+  <path class="gm-l" d="M248,182 L288,178 L292,226 L252,230 Z"/>
+  <g class="gm-btn"><circle cx="207" cy="186" r="3.4"/><circle cx="209" cy="232" r="3.4"/><circle cx="210" cy="278" r="3.4"/><circle cx="212" cy="324" r="3.4"/><circle cx="213" cy="370" r="3.4"/></g>
+</symbol>
+
+<symbol id="gm-tee" viewBox="0 0 400 520">
+  <path class="gm-b" d="M170,104 L132,118 C112,142 96,172 86,202 L124,218 C132,200 140,186 148,176 L142,292 L138,406 C180,416 220,416 262,406 L258,292 L252,176 C260,186 268,200 276,218 L314,202 C304,172 288,142 268,118 L230,104 C222,126 178,126 170,104 Z"/>
+  <path class="gm-l" d="M170,104 C180,130 220,130 230,104 M166,116 C178,146 222,146 234,116"/>
+  <path class="gm-l" d="M124,218 L120,236 M276,218 L280,236 M138,406 L142,392 M262,406 L258,392"/>
+</symbol>
+
+<symbol id="gm-top" viewBox="0 0 400 520">
+  <path class="gm-b" d="M148,182 C150,160 160,148 178,142 C192,154 208,154 222,142 C240,148 250,160 252,182 L258,308 L262,408 C220,418 180,418 138,408 L142,308 Z"/>
+  <path class="gm-s" d="M166,146 C162,116 166,92 174,74 M234,146 C238,116 234,92 226,74"/>
+  <path class="gm-l" d="M178,142 C192,160 208,160 222,142 M144,250 C180,258 220,258 256,250"/>
+</symbol>
+
+<symbol id="gm-jacket" viewBox="0 0 400 520">
+  <path class="gm-b" d="M170,100 L132,116 C108,162 86,240 70,302 L108,318 C122,278 136,242 146,220 L140,322 L136,424 C180,434 220,434 264,424 L258,322 L252,220 C262,242 276,278 290,318 L328,302 C312,240 290,162 266,116 L228,100 Z"/>
+  <path class="gm-a" d="M172,102 C186,132 196,162 200,190 L182,262 L161,254 L158,186 C158,154 164,126 172,102 Z"/>
+  <path class="gm-a" d="M228,102 C214,132 204,162 200,190 L218,262 L239,254 L242,186 C242,154 236,126 228,102 Z"/>
+  <path class="gm-l" d="M200,190 L203,430 M213,192 L216,428 M158,186 L150,230 M242,186 L250,230"/>
+  <g class="gm-btn"><circle cx="208" cy="238" r="3.6"/><circle cx="209" cy="296" r="3.6"/><circle cx="210" cy="354" r="3.6"/></g>
+  <path class="gm-l" d="M150,300 L176,296 L178,340 L152,344 Z M250,300 L224,296 L222,340 L248,344 Z"/>
+</symbol>
+
+<symbol id="gm-coat" viewBox="0 0 400 520">
+  <path class="gm-b" d="M168,92 L128,110 C102,162 80,250 64,322 L104,340 C120,294 136,252 146,228 L140,352 L136,476 C180,488 220,488 264,476 L258,352 L252,228 C262,252 278,294 294,340 L334,322 C318,250 296,162 270,110 L230,92 Z"/>
+  <path class="gm-a" d="M170,94 C184,126 194,158 198,188 L180,258 L158,250 L154,182 C154,150 161,120 170,94 Z"/>
+  <path class="gm-a" d="M230,94 C216,126 206,158 202,188 L220,258 L242,250 L246,182 C246,150 239,120 230,94 Z"/>
+  <path class="gm-l" d="M200,188 L203,482 M213,190 L216,480 M154,182 L146,228 M246,182 L254,228"/>
+  <path class="gm-a" d="M137,300 L263,300 L264,326 L136,326 Z"/><rect class="gm-a" x="182" y="292" width="38" height="42" rx="5"/>
+  <g class="gm-btn"><circle cx="208" cy="232" r="3.6"/><circle cx="209" cy="272" r="3.6"/><circle cx="210" cy="356" r="3.6"/><circle cx="211" cy="396" r="3.6"/></g>
+</symbol>
+
+<symbol id="gm-knit" viewBox="0 0 400 520">
+  <path class="gm-b" d="M170,110 L128,126 C106,168 84,234 68,290 L106,306 C120,268 134,234 144,214 L140,312 L138,380 C180,390 220,390 262,380 L256,312 L252,214 C262,234 276,268 290,306 L328,290 C312,234 290,168 268,126 L226,110 C218,132 178,132 170,110 Z"/>
+  <path class="gm-l" d="M166,112 C178,140 222,140 234,112"/>
+  <path class="gm-l" d="M138,380 L262,380 M140,398 C180,408 220,408 260,398 M106,306 L116,330 M290,306 L280,330"/>
+  <path class="gm-l" d="M164,160 L164,372 M186,156 L186,376 M208,156 L208,376 M230,160 L230,372" opacity="0.35"/>
+</symbol>
+
+<symbol id="gm-trousers" viewBox="0 0 400 520">
+  <path class="gm-b" d="M134,112 L266,112 L262,476 L210,476 L200,254 L190,476 L138,476 Z"/>
+  <rect class="gm-a" x="134" y="100" width="132" height="32" rx="4"/>
+  <path class="gm-l" d="M168,136 L164,470 M232,136 L236,470 M200,132 L200,250"/>
+  <path class="gm-l" d="M140,146 L168,142 M260,146 L232,142"/>
+  <g class="gm-btn"><circle cx="200" cy="116" r="3.4"/></g>
+</symbol>
+
+<symbol id="gm-joggers" viewBox="0 0 400 520">
+  <path class="gm-b" d="M136,112 L264,112 L256,424 L212,430 L200,256 L188,430 L144,424 Z"/>
+  <rect class="gm-a" x="136" y="100" width="128" height="30" rx="14"/>
+  <path class="gm-a" d="M143,416 L190,422 L188,452 L146,446 Z"/>
+  <path class="gm-a" d="M257,416 L210,422 L212,452 L254,446 Z"/>
+  <path class="gm-l" d="M150,421 L148,448 M160,422 L158,449 M170,423 L168,450 M250,421 L252,448 M240,422 L242,449 M230,423 L232,450" opacity="0.5"/>
+  <path class="gm-l" d="M186,122 C194,132 206,132 214,122 M200,126 L200,252"/>
+  <path class="gm-l" d="M146,170 L174,166 M254,170 L226,166"/>
+</symbol>
+
+<symbol id="gm-jeans" viewBox="0 0 400 520">
+  <path class="gm-b" d="M136,116 L264,116 L258,478 L208,478 L200,262 L192,478 L142,478 Z"/>
+  <rect class="gm-a" x="136" y="100" width="128" height="30" rx="3"/>
+  <path class="gm-l" d="M146,138 C156,170 164,176 178,178 L176,142 Z M254,138 C244,170 236,176 222,178 L224,142 Z"/>
+  <path class="gm-l" d="M200,130 L200,258 M166,146 L162,472 M234,146 L238,472"/>
+  <g class="gm-btn"><circle cx="200" cy="118" r="3.6"/><circle cx="150" cy="150" r="2.2"/><circle cx="250" cy="150" r="2.2"/><circle cx="178" cy="176" r="2.2"/><circle cx="222" cy="176" r="2.2"/></g>
+</symbol>
+
+<symbol id="gm-skirt" viewBox="0 0 400 520">
+  <path class="gm-b" d="M144,126 L256,126 L290,430 C240,446 160,446 110,430 Z"/>
+  <rect class="gm-a" x="144" y="104" width="112" height="30" rx="3"/>
+  <path class="gm-l" d="M172,132 L150,428 M200,132 L200,438 M228,132 L250,428" opacity="0.45"/>
+  <path class="gm-l" d="M110,430 C160,446 240,446 290,430"/>
+</symbol>
+
+<symbol id="gm-dress" viewBox="0 0 400 520">
+  <path class="gm-b" d="M152,176 C154,156 164,146 180,140 C193,151 207,151 220,140 C236,146 246,156 248,176 L252,250 L268,470 C226,484 174,484 132,470 L148,250 Z"/>
+  <path class="gm-s" d="M168,144 C164,114 168,90 176,72 M232,144 C236,114 232,90 224,72"/>
+  <path class="gm-l" d="M180,140 C193,158 207,158 220,140 M148,250 C180,260 220,260 252,250 M200,262 L200,478"/>
+</symbol>
+
+<symbol id="gm-shoe" viewBox="0 0 400 520">
+  <path class="gm-b" d="M62,330 C62,292 86,276 128,272 C168,268 200,252 234,232 C268,212 302,212 318,234 C334,256 338,290 336,314 L336,338 C336,350 328,358 314,358 L80,358 C70,358 62,350 62,330 Z"/>
+  <path class="gm-a" d="M58,348 C58,340 66,334 80,334 L318,334 C332,334 342,340 342,350 C342,362 332,370 316,370 L82,370 C66,370 58,362 58,348 Z"/>
+  <path class="gm-l" d="M150,272 C170,290 196,300 230,300 C270,300 304,290 330,272"/>
+  <path class="gm-l" d="M96,296 C104,286 118,280 134,278 M250,236 C268,250 288,258 310,258"/>
+  <g class="gm-btn"><circle cx="276" cy="282" r="3"/></g>
+</symbol>
+
+<symbol id="gm-watch" viewBox="0 0 400 520">
+  <path class="gm-a" d="M172,176 L166,66 C166,54 176,46 200,46 C224,46 234,54 234,66 L228,176 Z"/>
+  <path class="gm-a" d="M172,344 L166,454 C166,466 176,474 200,474 C224,474 234,466 234,454 L228,344 Z"/>
+  <rect class="gm-b" x="146" y="172" width="108" height="176" rx="26"/>
+  <rect class="gm-a" x="252" y="236" width="12" height="24" rx="4"/>
+  <circle class="gm-face" cx="200" cy="260" r="62"/>
+  <path class="gm-l" d="M200,214 L200,224 M200,296 L200,306 M154,260 L164,260 M236,260 L246,260"/>
+  <path class="gm-hand" d="M200,260 L200,222 M200,260 L228,276"/>
+  <circle class="gm-btn" cx="200" cy="260" r="3.6"/>
+</symbol>
+
+<symbol id="gm-lingerie" viewBox="0 0 400 520">
+  <path class="gm-b" d="M146,166 C168,158 190,166 200,188 C190,228 170,244 144,240 C136,216 138,188 146,166 Z"/>
+  <path class="gm-b" d="M254,166 C232,158 210,166 200,188 C210,228 230,244 256,240 C264,216 262,188 254,166 Z"/>
+  <path class="gm-s" d="M152,168 C146,140 152,114 166,96 M248,168 C254,140 248,114 234,96 M144,240 C170,252 230,252 256,240"/>
+  <path class="gm-b" d="M150,318 C180,312 220,312 250,318 C248,362 230,398 200,414 C170,398 152,362 150,318 Z"/>
+  <path class="gm-s" d="M150,318 C150,306 160,300 176,300 M250,318 C250,306 240,300 224,300"/>
+  <path class="gm-l" d="M200,330 L200,406" opacity="0.4"/>
+</symbol>
+  </defs>
+</svg><!-- ============ PRELOADER ============ -->
+<div class="preloader" role="status" aria-live="polite">
+  <div class="preloader__inner">
+    <span class="preloader__logo" aria-hidden="true"></span>
+    <div class="preloader__bar"><i></i></div>
+    <div class="preloader__pct">
+      <span>Loading the collection</span>
+      <span data-pct>000</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CURSOR + GRAIN + READING PROGRESS ============ -->
+<div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress" data-progress aria-hidden="true"></div>
+
+<!-- Chapter index down the right edge, built from the sections that
+     carry data-chapter. -->
+<nav class="rail" aria-label="Chapters" hidden>
+  <p class="chapter-index" data-chapter-index aria-hidden="true"></p>
+  <span class="rail__ticks" data-rail></span>
+</nav>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="index.html" aria-label="Velora — home">
+      <span class="brand__logo" role="img" aria-label="Velora"></span>
+    </a>
+
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="regan.html" aria-current="page">Regan</a>
+      <a class="nav__link" href="lookbook.html">Clothing</a>
+      <a class="nav__link" href="lingerie.html">Lingerie</a>
+      <a class="nav__link" href="index.html#craft">The Cut</a>
+      <a class="nav__link" href="about.html">Atelier</a>
+    </nav>
+
+    <div class="nav__actions">
+      <a class="btn btn--ghost" href="index.html#collection" data-magnetic="0.28">
+        <span>Shop SS26</span><span class="btn__arrow" aria-hidden="true">→</span>
+      </a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu" id="menu">
+  <ul class="menu__list">
+    <li class="menu__item"><a href="regan.html">Regan</a></li>
+    <li class="menu__item"><a href="lookbook.html">Clothing</a></li>
+    <li class="menu__item"><a href="lingerie.html">Lingerie</a></li>
+    <li class="menu__item"><a href="index.html#craft">The Cut</a></li>
+    <li class="menu__item"><a href="about.html">Atelier</a></li>
+  </ul>
+  <div class="menu__foot">
+    <p class="meta">Mumbai — Porto — Kyoto</p>
+    <p class="meta">hello@velora.studio</p>
+  </div>
+</div>
+
+
+<main id="main">
+  <section class="pagehead" id="top" data-chapter="Regan">
+    <div class="bloom" style="width:56vw;height:34vw;left:28vw;top:-10%;opacity:.34"></div>
+    <div class="shell" style="position:relative;z-index:1" data-fx="enter" data-fx-to="0.78">
+      <p class="eyebrow">Velora — the Regan line</p>
+      <h1 class="display h1 pagehead__title" data-lines style="margin-top:var(--sp-3)">
+        <span class="rv-line"><span class="rv-inner" style="--i:0">The pieces we</span></span>
+        <span class="rv-line"><span class="rv-inner" style="--i:1">take <em class="serif accent-word">longest</em> over</span></span>
+      </h1>
+      <div class="pagehead__meta">
+        <p class="lede" data-reveal style="--i:1">
+          Regan is the top of the house. Two pieces a season, cut from cloth we buy
+          a year ahead, finished by one person from first seam to last. Everything
+          here is made to a number we publish, and when the number is reached the
+          run closes.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee marquee--slow" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__ghost">Regan</span><span class="marquee__star">✦</span>
+      <span>Two pieces a season</span><span class="marquee__star">✦</span>
+      <span class="marquee__ghost">Numbered</span><span class="marquee__star">✦</span>
+      <span>One maker, one garment</span><span class="marquee__star">✦</span>
+    </div>
+  </div>
+
+  <section class="section piece" id="overshirt" data-chapter="Overshirt">
+    <div class="shell piece__grid">
+      <div class="piece__media" data-fx="enter" data-fx-to="0.72" data-wipe>
+        <div class="media"><div class="media__inner" data-fx="through" style="--depth:9">
+          <div class="well">
+            <img class="well__shot" src="assets/img/regan/shirt-hero.png" width="920" height="993" decoding="async"
+                 alt="The Regan Overshirt in teal and ivory, hung open over a white tee, cuffs turned back">
+          </div>
+        </div></div>
+      </div>
+      <div class="piece__copy">
+        <p class="eyebrow" data-reveal>Regan 01</p>
+        <h2 class="display h2" data-split style="margin-top:var(--sp-3)">The <em class="serif">Overshirt</em></h2>
+        <p class="lede" data-reveal style="--i:1;margin-top:var(--sp-3)">
+          Cut in four panels so the colour break lands on the seam instead of
+          being printed onto one. Heavy enough to wear as the outer layer in
+          spring, soft enough to push the sleeves back and forget about.
+        </p>
+        <dl class="spec" data-fx="enter" data-fx-to="0.58" style="margin-top:var(--sp-4)">
+          <div class="spec__row"><dt>Cloth</dt><dd>50% cotton twill</dd></div>
+          <div class="spec__row"><dt>Panels</dt><dd>Four, cut on the straight</dd></div>
+          <div class="spec__row"><dt>Buttons</dt><dd>Corozo, sewn by hand</dd></div>
+          <div class="spec__row"><dt>Fit</dt><dd>Relaxed, one size down for a clean line</dd></div>
+          <div class="spec__row"><dt>Run</dt><dd>120 pieces</dd></div>
+          <div class="spec__row"><dt>Price</dt><dd>₹14,900</dd></div>
+        </dl>
+        <a class="btn" href="#join" data-cursor="Join" style="margin-top:var(--sp-4)">Join the list for the drop <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="shell" style="margin-top:var(--sp-6)">
+      <p class="eyebrow" data-reveal style="margin-bottom:var(--sp-3)">Three colourways</p>
+      <div class="ways">
+        <figure class="way" data-fx="enter" data-fx-to="0.62">
+          <img src="assets/img/regan/shirt-1.jpg" alt="The Regan shirt in teal and bone" loading="lazy" decoding="async" width="700" height="700">
+          <figcaption>Teal and bone</figcaption>
+        </figure>
+        <figure class="way" data-fx="enter" data-fx-to="0.56">
+          <img src="assets/img/regan/shirt-2.jpg" alt="The Regan shirt in navy and sand" loading="lazy" decoding="async" width="700" height="700">
+          <figcaption>Navy and sand</figcaption>
+        </figure>
+        <figure class="way" data-fx="enter" data-fx-to="0.50">
+          <img src="assets/img/regan/shirt-3.jpg" alt="The Regan shirt in navy, reverse" loading="lazy" decoding="async" width="700" height="700">
+          <figcaption>Navy, reverse</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" data-fx="enter" data-fx-from="1" data-fx-to="0.72" aria-hidden="true">
+    <span class="divider__mark"></span>
+  </div>
+
+  <section class="section piece" id="jacket" data-chapter="Jacket">
+    <div class="shell piece__grid piece__grid--flip">
+      <div class="piece__media" data-fx="enter" data-fx-to="0.72" data-wipe>
+        <div class="media"><div class="media__inner" data-fx="through" style="--depth:11">
+          <div class="well">
+            <img class="well__shot" src="assets/img/regan/jacket-hero.png" width="920" height="1108" decoding="async"
+                 alt="The Regan Jacket in teal and ivory, oversized with a wide shawl collar and a zipped inner gilet">
+          </div>
+        </div></div>
+      </div>
+      <div class="piece__copy">
+        <p class="eyebrow" data-reveal>Regan 02</p>
+        <h2 class="display h2" data-split style="margin-top:var(--sp-3)">The <em class="serif">Jacket</em></h2>
+        <p class="lede" data-reveal style="--i:1;margin-top:var(--sp-3)">
+          Two garments that button into one: a wide-collared shell and a zipped
+          gilet that comes out and is worn on its own. The collar holds its shape
+          because it is interlined with horsehair, the way a tailored lapel is.
+        </p>
+        <dl class="spec" data-fx="enter" data-fx-to="0.58" style="margin-top:var(--sp-4)">
+          <div class="spec__row"><dt>Cloth</dt><dd>50% cotton, bonded</dd></div>
+          <div class="spec__row"><dt>Layers</dt><dd>Shell and gilet, separable</dd></div>
+          <div class="spec__row"><dt>Collar</dt><dd>Horsehair interlining</dd></div>
+          <div class="spec__row"><dt>Fit</dt><dd>Oversized by design</dd></div>
+          <div class="spec__row"><dt>Run</dt><dd>80 pieces</dd></div>
+          <div class="spec__row"><dt>Price</dt><dd>₹26,400</dd></div>
+        </dl>
+        <a class="btn" href="#join" data-cursor="Join" style="margin-top:var(--sp-4)">Join the list for the drop <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="shell" style="margin-top:var(--sp-6)">
+      <p class="eyebrow" data-reveal style="margin-bottom:var(--sp-3)">Three colourways</p>
+      <div class="ways">
+        <figure class="way" data-fx="enter" data-fx-to="0.62">
+          <img src="assets/img/regan/jacket-1.jpg" alt="The Regan jacket in olive and bone" loading="lazy" decoding="async" width="700" height="700">
+          <figcaption>Olive and bone</figcaption>
+        </figure>
+        <figure class="way" data-fx="enter" data-fx-to="0.56">
+          <img src="assets/img/regan/jacket-2.jpg" alt="The Regan jacket in midnight" loading="lazy" decoding="async" width="700" height="700">
+          <figcaption>Midnight</figcaption>
+        </figure>
+        <figure class="way" data-fx="enter" data-fx-to="0.50">
+          <img src="assets/img/regan/jacket-3.jpg" alt="The Regan jacket in ink and bone" loading="lazy" decoding="async" width="700" height="700">
+          <figcaption>Ink and bone</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta" id="join" data-chapter="Join">
+    <div class="bloom" style="width:56vw;height:30vw;left:22vw;top:18%;opacity:.32"></div>
+    <div class="shell" style="position:relative;z-index:1">
+      <p class="eyebrow eyebrow--plain" data-reveal style="justify-content:center">Drop 02 — 14 October</p>
+      <h2 class="display h2 cta__title" data-split style="margin-top:var(--sp-3)">Shop the <em class="serif accent-word">fourteen</em></h2>
+      <div style="display:flex;justify-content:center;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-4)">
+        <a class="btn" href="index.html#collection" data-magnetic="0.3">
+          <span>Shop SS26</span><span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn--ghost" href="about.html" data-magnetic="0.28">
+          <span>Inside the atelier</span><span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="shell">
+    <div class="footer__grid">
+      <div class="footer__brandcol">
+        <span class="brand__logo footer__mark" role="img" aria-label="Velora"></span>
+        <p class="lede" style="font-size:var(--step-0);margin-top:var(--sp-2)">
+          Soft architecture for a body in motion. Fourteen pieces a season, made to outlast it.
+        </p>
+        <a class="link-sweep" href="mailto:hello@velora.studio" style="margin-top:var(--sp-3);display:inline-block">hello@velora.studio</a>
+      </div>
+
+      <div class="footer__col">
+        <h4 class="meta">Shop</h4>
+        <ul>
+          <li><a class="footer__link" href="regan.html">Regan</a></li>
+          <li><a class="footer__link" href="lookbook.html">Clothing</a></li>
+          <li><a class="footer__link" href="lookbook.html#shoes">Shoes</a></li>
+          <li><a class="footer__link" href="lookbook.html#watches">Watches</a></li>
+          <li><a class="footer__link" href="lingerie.html">Lingerie</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="meta">House</h4>
+        <ul>
+          <li><a href="about.html">Atelier</a></li>
+          <li><a href="index.html#material">Materials</a></li>
+          <li><a href="about.html">Traceability</a></li>
+          <li><a href="about.html">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="meta">Care</h4>
+        <ul>
+          <li><a href="about.html">Shipping</a></li>
+          <li><a href="about.html">Returns</a></li>
+          <li><a href="about.html">Repairs</a></li>
+          <li><a href="about.html">Size guide</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="meta">Follow</h4>
+        <ul>
+          <li><a href="#main">Instagram</a></li>
+          <li><a href="#main">Pinterest</a></li>
+          <li><a href="#main">Substack</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="signoff" data-fx="enter" data-fx-from="1.0" data-fx-to="0.50">
+      <span class="signoff__logo" role="img" aria-label="Velora"></span>
+      <p class="signoff__line">Timeless style, modern soul</p>
+    </div>
+
+    <div class="footer__legal">
+      <p class="meta">© <span data-year>2026</span> Velora Studio</p>
+      <p class="meta">Mumbai — Porto — Kyoto</p>
+      <p class="meta">Privacy — Terms</p>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

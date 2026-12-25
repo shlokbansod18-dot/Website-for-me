@@ -40,7 +40,7 @@ Deploy from branch**, pick this branch and the root folder. No CI needed.
 ## Structure
 
 ```
-index.html · lookbook.html · about.html
+index.html · lookbook.html · regan.html · lingerie.html · about.html
 assets/
   css/
     tokens.css      ← colour, type scale, spacing, motion, @property layer. START HERE.
@@ -49,6 +49,7 @@ assets/
     fabric.css      ← procedural fabric artwork
   fonts/            ← self-hosted Archivo · Instrument Serif · Inter Tight · Geist Mono
   img/              ← the logo, keyed off its artwork into alpha masks
+    regan/          ← the two real Regan products: alpha-keyed heroes + colourway tiles
   js/
     main.js         ← entry point
     smooth.js       ← inertial scroll (drives real scroll, so sticky still works)
