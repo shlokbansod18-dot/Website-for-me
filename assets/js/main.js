@@ -28,7 +28,8 @@
     // Scale each name so every one spans the panel, whatever its length.
     var fs = Math.min(25, 124 / s.name.length) + 'vw';
     var card = el('article', { className: 'card', style: { '--room': s.room, '--kink': s.ink, '--fs': fs } }, [
-      el('h3', { textContent: s.name }),
+      el('h3', { 'aria-label': s.name }, s.name.split('').map(function (c) { return el('span', { textContent: c, 'aria-hidden': 'true' }); })),
+      el('div', { className: 'floor' }),
       el('img', { src: 'assets/img/' + s.id + '.webp', width: 1460, height: 690, loading: i ? 'lazy' : 'eager', alt: s.name + ' sneaker. ' + s.note }),
       el('div', { className: 'card-foot' }, [
         el('div', {}, [el('p', { className: 'line', textContent: s.line }), el('p', { className: 'note', textContent: s.note })]),
@@ -44,7 +45,7 @@
     prices.forEach(function (p) { p.textContent = v; });
   }
   $('who').addEventListener('change', setPrices); setPrices();
-  function mark(i) { dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i); }); }
+  function mark(i) { dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i); cards[k].inert = root.classList.contains('live') && k !== i; }); }
   mark(0);
   document.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { openPick(byId(b.dataset.pick), b.dataset.who); }); });
 
@@ -126,6 +127,14 @@
   $('menu').addEventListener('click', function (e) { if (e.target.closest('a')) menu(false); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('nav').classList.contains('open')) { menu(false); $('menuBtn').focus(); } });
 
+  /* ribbons and the shelf of shoes in the footer */
+  document.querySelectorAll('.run').forEach(function (n, k) {
+    for (var t = 0; t < 2; t++) K.shoes.forEach(function (s) { n.append(el('b', { textContent: s.name }), el('img', { src: 'assets/img/' + s.id + '-s.webp', width: 760, height: 359, loading: 'lazy', alt: '' })); });
+  });
+  ['pista', 'gulkand', 'kaapi', 'aam', 'jamun', 'monsoon'].forEach(function (id) { $('shelf').append(el('img', { src: 'assets/img/' + id + '-s.webp', width: 760, height: 359, loading: 'lazy', alt: '' })); });
+  function shelve() { var few = innerWidth <= 820; [].forEach.call($('shelf').children, function (n, i) { n.style.left = (few ? i * 33 : i * 16.5) + '%'; }); }
+  shelve(); addEventListener('resize', shelve);
+
   /* ---------- size finder ---------- */
   CHART.forEach(function (r) { $('chart').append(el('tr', {}, [el('td', { textContent: r[0] }), el('td', { textContent: r[1] }), el('td', { textContent: r[2].toFixed(1) + ' cm' })])); });
   function setFit() {
@@ -133,7 +142,11 @@
     $('cmOut').textContent = cm.toFixed(1) + ' cm';
     [].forEach.call($('chart').children, function (n, k) { n.classList.toggle('me', k === i); });
     var who = r && Object.keys(RANGE).filter(function (w) { return r[0] >= RANGE[w][0] && r[0] <= RANGE[w][1]; }).map(function (w) { return WHO[w].toLowerCase(); });
-    $('fitUk').textContent = r ? r[0] : '12+';
+    var uk = r ? String(r[0]) : '12+';
+    if ($('fitUk').textContent !== uk) {
+      $('fitUk').textContent = uk;
+      if (lenis) gsap.fromTo('#fitUk', { yPercent: 26, scaleY: .6 }, { yPercent: 0, scaleY: 1, duration: .6, ease: 'back.out(2.4)', overwrite: true });
+    }
     $('fitOut').textContent = r ? 'EU ' + r[1] + '. We make it for ' + who.join(' and ') + '.' : 'That is longer than our biggest size, UK 12.';
   }
   $('cm').addEventListener('input', setFit); setFit();
@@ -153,7 +166,7 @@
   PARTS.forEach(function (p) {
     var set = SETS[p[0]], name = el('span', { textContent: set[mine[p[0]]][0] });
     var row = el('div', { className: 'sw' }, set.map(function (c, i) {
-      return el('label', { title: c[0] }, [el('input', { type: 'radio', name: 'part-' + p[0], value: String(i), checked: mine[p[0]] === i, 'aria-label': c[0], onchange: function () { mine[p[0]] = i; name.textContent = c[0]; paint(); } }), el('i', { style: { '--c': c[1] } })]);
+      return el('label', { title: c[0] }, [el('input', { type: 'radio', name: 'part-' + p[0], value: String(i), checked: mine[p[0]] === i, 'aria-label': c[0], onchange: function () { mine[p[0]] = i; name.textContent = c[0]; paint(); hop(); } }), el('i', { style: { '--c': c[1] } })]);
     }));
     $('swatches').append(el('fieldset', { className: 'part' }, [el('legend', {}, [p[1], name]), row]));
   });
@@ -176,6 +189,9 @@
       cx.drawImage(tmp, 0, 0);
     });
   }
+  function hop() { // the shoe jumps when its colour changes
+    if (lenis) gsap.fromTo('#makeCanvas', { y: -46, rotation: -5 }, { y: 0, rotation: 0, duration: .9, ease: 'bounce.out', overwrite: 'auto' });
+  }
   function noteOf() { return PARTS.map(function (p) { return SETS[p[0]][mine[p[0]]][0] + ' ' + p[1].toLowerCase(); }).join(', '); }
   function loadArt() {
     var names = ['base', 'suede', 'lace', 'sole'];
@@ -194,12 +210,12 @@
   new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { o.disconnect(); loadArt(); } }, { rootMargin: '100% 0px' }).observe($('make'));
 
   /* ---------- motion ---------- */
-  var still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 821px)');
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
   var track = $('track'), canMove = window.gsap && window.ScrollTrigger;
 
   function jump(i) {
-    if (root.classList.contains('live') && wide.matches) {
-      var r = $('range'), y = r.getBoundingClientRect().top + scrollY + (r.offsetHeight - innerHeight) * i / (cards.length - 1);
+    if (root.classList.contains('live')) {
+      var r = $('range'), y = r.getBoundingClientRect().top + scrollY + (r.offsetHeight - innerHeight) * (i ? (i + .17) / 5.35 : 0);
       if (lenis) lenis.scrollTo(y, { duration: 1.4 }); else scrollTo(0, y);
     } else track.scrollTo({ left: cards[i].offsetLeft - (track.clientWidth - cards[i].offsetWidth) / 2, behavior: still.matches ? 'auto' : 'smooth' });
   }
@@ -216,7 +232,8 @@
     history.replaceState(null, '', a.getAttribute('href'));
     node.setAttribute('tabindex', '-1'); node.focus({ preventScroll: true });
   });
-  track.addEventListener('scroll', function () { // phones swipe the row
+  track.addEventListener('scroll', function () { // still version: a row you swipe
+    if (root.classList.contains('live')) return;
     var mid = track.scrollLeft + track.clientWidth / 2, best = 0;
     cards.forEach(function (c, i) { if (c.offsetLeft < mid) best = i; });
     mark(best);
@@ -224,6 +241,7 @@
 
   if (!canMove) return;
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
   // Where each exploded layer sits in its 1080 x 1080 photo, and how far it moves to close up.
   var BOX = [[313, 43, 793, 129], [431, 130, 676, 337], [92, 290, 998, 592], [96, 615, 988, 729], [84, 745, 1002, 904], [81, 907, 1004, 1040]];
   var SHUT = [[0, 270], [26, 205], [0, 72], [0, -110], [0, -170], [0, -292]];
@@ -241,11 +259,17 @@
     var tick = function (t) { lenis.raf(t * 1000); };
     if (lenis) { lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0); }
 
-    /* arrival, once */
+    /* arrival, once: the letters stand up, the shoe stomps down, the letters jump */
     if (scrollY < 40) {
-      gsap.from('.letters i', { yPercent: 118, duration: 1.3, ease: 'expo.out', stagger: .07 });
-      gsap.from('#shoebox', { yPercent: -90, rotation: -24, duration: 1.7, ease: 'expo.out', delay: .25 });
-      gsap.from('#intro', { autoAlpha: 0, duration: .8, delay: 1 });
+      var far = function (i) { return Math.abs(2 - i) * .05; };
+      gsap.timeline()
+        .from('.letters i', { scaleY: 0, transformOrigin: '50% 100%', duration: .8, ease: 'expo.out', stagger: .06 }, 0)
+        .from('#drop', { y: function () { return -innerHeight * 1.3; }, rotation: -38, duration: .62, ease: 'power2.in' }, .35)
+        .to('#drop', { scaleY: .9, scaleX: 1.05, duration: .08 }, .97)
+        .to('#drop', { scaleY: 1, scaleX: 1, duration: .9, ease: 'elastic.out(1.1, .4)' }, 1.05)
+        .to('.letters i', { yPercent: function (i) { return -26 + Math.abs(2 - i) * 5; }, rotation: function (i) { return (i - 2) * 4; }, duration: .24, ease: 'power2.out', delay: 0, stagger: far }, .98)
+        .to('.letters i', { yPercent: 0, rotation: 0, duration: .8, ease: 'bounce.out', stagger: far }, 1.24)
+        .from('#intro', { autoAlpha: 0, duration: .5 }, 1.1);
     }
 
     /* hero: turn, open, explain, close */
@@ -253,6 +277,8 @@
     var shut = function (i) { return { xPercent: pct(SHUT[i][0], i, 0), yPercent: pct(SHUT[i][1], i, 1) }; };
     layer.forEach(function (n, i) { gsap.set(n, shut(i)); });
     gsap.set(layer[0], { autoAlpha: 0 }); gsap.set('#layers', { autoAlpha: 0 }); gsap.set('#side', { autoAlpha: 0 });
+    // the fattest part of the wave sits at (345, 74) in its 724 x 218 box
+    var dive = function (k, turn) { return 'translate(' + innerWidth / 2 + ' ' + innerHeight * .52 + ') scale(' + k + ') rotate(' + turn + ') translate(-345 -74)'; };
     var side = W ? 21 : 0, steps = gsap.utils.toArray('.parts li');
     var t = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#top', start: 'top top', end: 'bottom bottom', scrub: W ? .6 : .3, invalidateOnRefresh: true } });
     t.to('#intro', { autoAlpha: 0, y: -40, duration: .45 }, .1)
@@ -285,42 +311,91 @@
       .to('#shoebox', { xPercent: -50, yPercent: W ? -40 : -44, scale: W ? 1.25 : 1.02, duration: .6, ease: 'power2.inOut' }, z)
       .to('#side', { autoAlpha: 1, duration: .1 }, z + .56)
       .set('#layers', { autoAlpha: 0 }, z + .68)
-      .to('#stage', { backgroundColor: '#2B1712', duration: .3 }, z + .5)
       .fromTo('#side', { scale: 1 }, { scale: 1.05, duration: .12, ease: 'power2.out', immediateRender: false }, z + .62)
       .to('#side', { scale: 1, duration: .3 }, z + .74)
       .fromTo('#outro', { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: .35, ease: 'power2.out' }, z + .65)
-      .to({}, { duration: .55 }, z + 1);
+      // the camera dives through the logo into the first colour
+      .set('#dive', { autoAlpha: 1 }, z + 1.35)
+      .fromTo('#diveG', { attr: { transform: function () { return dive(.02, -30); } } }, { attr: { transform: function () { return dive(W ? innerWidth / 1100 : innerWidth / 900, -8); } }, duration: .45, ease: 'back.out(1.5)' }, z + 1.35)
+      .to('#diveG', { attr: { transform: function () { return dive(Math.hypot(innerWidth, innerHeight) / 80, 14); } }, duration: .8, ease: 'power3.in' }, z + 1.9)
+      .to('#shoebox', { scale: W ? 2.1 : 1.8, duration: 1.1, ease: 'power2.in' }, z + 1.6)
+      .to('#outro', { yPercent: -60, autoAlpha: 0, duration: .5 }, z + 1.4);
 
     /* the shoe leans towards the pointer at rest */
     var lean = null;
     if (W && matchMedia('(hover: hover)').matches) {
       var qx = gsap.quickTo('#shoebox', 'x', { duration: 1, ease: 'power3' }), qy = gsap.quickTo('#shoebox', 'y', { duration: 1, ease: 'power3' });
-      lean = function (e) { qx((e.clientX / innerWidth - .5) * 34); qy((e.clientY / innerHeight - .5) * 26); };
+      lean = function (e) { qx((e.clientX / innerWidth - .5) * 34); qy((e.clientY / innerHeight - .5) * 26); $('stage').style.setProperty('--lx', 35 + e.clientX / innerWidth * 30 + '%'); $('stage').style.setProperty('--ly', 34 + e.clientY / innerHeight * 24 + '%'); };
       $('stage').addEventListener('pointermove', lean);
     }
 
-    /* range: the row slides sideways while names and shoes move at their own speed */
-    if (W) {
-      var n = cards.length, len = function () { return innerWidth * (n - 1); };
-      var h = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#range', start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true, onUpdate: function (s) { mark(Math.round(s.progress * (n - 1))); } } });
-      h.to(track, { x: function () { return -len(); }, duration: n - 1 }, 0);
-      cards.forEach(function (c, i) {
-        var name = c.querySelector('h3'), img = c.querySelector('img');
-        gsap.set(name, { yPercent: -50 }); gsap.set(img, { xPercent: -50, yPercent: -50 });
-        if (i) h.fromTo(name, { xPercent: 42 }, { xPercent: 0, duration: 1 }, i - 1).fromTo(img, { x: function () { return innerWidth * .3; }, rotation: 16 }, { x: 0, rotation: 0, duration: 1 }, i - 1);
-        if (i < n - 1) h.fromTo(name, { xPercent: 0 }, { xPercent: -42, duration: 1, immediateRender: false }, i).fromTo(img, { x: 0, rotation: 0 }, { x: function () { return -innerWidth * .3; }, rotation: -16, duration: 1, immediateRender: false }, i);
-      });
-    }
+    /* range: each colour floods the screen, one shoe spins out as the next flies in */
+    var SHAPE = [
+      ['circle(0% at 50% 54%)', 'circle(125% at 50% 54%)'],
+      ['polygon(140% 0%, 180% 0%, 140% 100%, 100% 100%)', 'polygon(0% 0%, 180% 0%, 140% 100%, -40% 100%)'],
+      ['ellipse(90% 0% at 50% 100%)', 'ellipse(160% 150% at 50% 100%)']
+    ];
+    var n = cards.length;
+    var h = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#range', start: 'top top', end: 'bottom bottom', scrub: W ? .7 : .35, invalidateOnRefresh: true, onUpdate: function (s) { mark(Math.max(0, Math.min(n - 1, Math.floor(s.progress * 5.35 + .32)))); } } });
+    cards.forEach(function (c, i) {
+      var img = c.querySelector('img'), abc = c.querySelectorAll('h3 span'), foot = c.querySelectorAll('.card-foot, .floor'), at = i - .65, dir = i % 2 ? 1 : -1, shape = SHAPE[i % 3];
+      gsap.set(c.querySelector('h3'), { yPercent: -50 }); gsap.set(img, { xPercent: -50, yPercent: -50, transformPerspective: 1400 });
+      if (i) {
+        h.fromTo(c, { visibility: 'hidden' }, { visibility: 'visible', duration: .001 }, at).fromTo(c, { clipPath: shape[0] }, { clipPath: shape[1], duration: .55, ease: 'power2.inOut' }, at)
+          .fromTo(img, { x: function () { return dir * innerWidth * .85; }, rotation: dir * 50, rotationY: dir * -65, scale: .6 }, { x: 0, rotation: 0, rotationY: 0, scale: 1, duration: .55, ease: 'power3.out' }, at + .1)
+          .fromTo(abc, { yPercent: function (k) { return k % 2 ? 150 : -150; }, rotation: function (k) { return k % 2 ? 24 : -24; }, opacity: 0 }, { yPercent: 0, rotation: 0, opacity: 1, duration: .32, ease: 'back.out(1.5)', stagger: .03 }, at + .16)
+          .fromTo(foot, { autoAlpha: 0 }, { autoAlpha: 1, duration: .22 }, at + .4)
+          // nothing behind a full screen of colour needs drawing
+          .set(cards[i - 1], { visibility: 'hidden' }, at + .56);
+      }
+      if (i < n - 1) h.to(img, { x: function () { return dir * innerWidth * .7; }, y: function () { return -innerHeight * .25; }, rotation: dir * 70, scale: .7, duration: .5, ease: 'power2.in', immediateRender: false }, i + .35)
+        .to(abc, { yPercent: -120, opacity: 0, duration: .25, ease: 'power2.in', stagger: .02, immediateRender: false }, i + .35)
+        .to(foot, { autoAlpha: 0, duration: .15, immediateRender: false }, i + .35);
+    });
+    h.to({}, { duration: 5.35 - h.duration() });
+    mark(0);
 
-    /* photos settle inside their frames */
-    gsap.utils.toArray('.ph img').forEach(function (n) { gsap.fromTo(n, { scale: 1.28, yPercent: -5 }, { scale: 1, yPercent: 0, ease: 'none', scrollTrigger: { trigger: n.parentNode, start: 'top bottom', end: 'bottom 60%', scrub: true } }); });
+    /* a sentence that lights up word by word, once split */
+    var say = $('sayText');
+    if (!say.children.length) {
+      var words = say.textContent.trim().split(/\s+/); say.textContent = '';
+      words.forEach(function (w) { say.append(el('span', { textContent: w }), ' '); });
+    }
+    gsap.fromTo(say.children, { opacity: .14, yPercent: 30, rotation: 4 }, { opacity: 1, yPercent: 0, rotation: 0, stagger: .5, ease: 'power2.out', scrollTrigger: { trigger: say, start: 'top 82%', end: 'bottom 45%', scrub: .5 } });
+
+    /* ribbons run with the page and lean into fast scrolling */
+    gsap.utils.toArray('.run').forEach(function (r, k) {
+      gsap.fromTo(r, { xPercent: k ? -48 : 0 }, { xPercent: k ? -8 : -42, ease: 'none', scrollTrigger: { trigger: '.ribbons', start: 'top bottom', end: 'bottom top', scrub: .8 } });
+    });
+    var skew = gsap.quickTo('.run', 'skewX', { duration: .5, ease: 'power3' });
+    if (lenis) lenis.on('scroll', function (l) { skew(Math.max(-22, Math.min(22, -l.velocity * .45))); });
+
+    /* people: words fly apart, each photo opens to fill the screen */
+    var ph = gsap.utils.toArray('.shot .ph'), cap = gsap.utils.toArray('.shot figcaption'), line = gsap.utils.toArray('.people h2 span');
+    var OPEN = ['inset(50% 50% 50% 50% round 60px)', 'inset(0% 0% 0% 100% round 60px)', 'inset(100% 0% 0% 0% round 60px)'], FULL = 'inset(0% 0% 0% 0% round 0px)';
+    var q = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#people', start: 'top top', end: 'bottom bottom', scrub: W ? .6 : .3, invalidateOnRefresh: true } });
+    q.fromTo(line, { x: 0 }, { x: function (i) { return (i % 2 ? 1 : -1) * innerWidth * 1.15; }, duration: .9, ease: 'power2.in' }, .2);
+    gsap.from(line, { yPercent: 130, rotation: function (i) { return i % 2 ? 7 : -7; }, stagger: .12, ease: 'power2.out', scrollTrigger: { trigger: '#people', start: 'top 75%', end: 'top 5%', scrub: .4 } });
+    ph.forEach(function (f, i) {
+      var a = i ? .1 + i * 1.5 : .35;
+      q.fromTo(f, { clipPath: OPEN[i] }, { clipPath: FULL, duration: .85, ease: 'power2.inOut' }, a)
+        .fromTo(f.firstElementChild, { scale: 1.6 }, { scale: 1, duration: 1.5, ease: 'power2.out' }, a)
+        .fromTo(cap[i], { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .25, ease: 'power2.out' }, a + .7);
+      if (i < 2) q.to(cap[i], { autoAlpha: 0, yPercent: -30, duration: .2, immediateRender: false }, 1.55 + i * 1.5);
+    });
+    q.to({}, { duration: .3 });
+
+    /* footer: the shoes drop and land on the line of the word */
+    gsap.utils.toArray('#shelf img').forEach(function (m, i) {
+      gsap.fromTo(m, { y: function () { return -innerHeight * (.75 + i % 3 * .22); }, rotation: i % 2 ? 150 : -170, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, ease: 'bounce.out', scrollTrigger: { trigger: '.shelf', start: 'top ' + (98 - i * 3) + '%', end: 'clamp(top ' + (62 - i * 3) + '%)', scrub: .5 } });
+    });
+    gsap.fromTo('.fit-uk', { scale: .5, rotation: -14 }, { scale: 1, rotation: 0, ease: 'none', scrollTrigger: { trigger: '#fit', start: 'top 95%', end: 'top 20%', scrub: .4 } });
     gsap.fromTo('#makeCanvas', { xPercent: -26, rotation: -8 }, { xPercent: 0, rotation: 0, ease: 'none', scrollTrigger: { trigger: '#make', start: 'top 90%', end: 'top 10%', scrub: true } });
-    gsap.fromTo('.foot-shoe', { yPercent: 40, rotation: 22 }, { yPercent: 0, rotation: -8, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
     return function () {
       if (lean) $('stage').removeEventListener('pointermove', lean);
       if (lenis) { gsap.ticker.remove(tick); lenis.destroy(); lenis = null; }
-      root.classList.remove('live');
+      root.classList.remove('live'); mark(0);
     };
   });
   if (document.fonts) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
