@@ -1,8 +1,9 @@
 # VELORA
 
-A website for **Velora**, a small-run clothing house. Dark, editorial, and built
-around two hand-written WebGL scenes and a scroll-linked motion system where
-JavaScript writes one number per element and CSS does all the animating.
+A website for **Velora**, a small-run clothing house. Aubergine and camel,
+editorial, built around two hand-written WebGL scenes and a scroll-linked
+motion system where JavaScript writes one number per element and CSS does all
+the animating.
 
 Three pages, no build step, no runtime dependencies. Open `index.html` and it
 runs.
@@ -13,11 +14,11 @@ runs.
 | **lookbook.html** | SS26 plates in an asymmetric editorial grid, with category filters |
 | **about.html** | The atelier: process steps, partner cities, house rules |
 
-> ⚠️ **On the brand values:** no Velora palette or type spec was available in
-> this repository or in session memory, so the entire system was designed for
-> this build. It is a proposal, not a reproduction. Every colour, font and
-> motion value lives in **`assets/css/tokens.css`**, so swapping in your real
-> spec is a one-file edit. See [BRAND.md](BRAND.md) for the full rationale.
+> **On the brand values:** the palette is taken from the supplied Velora logo,
+> sampled off the artwork itself: aubergine `#49204A` and camel `#C28C6A`. The
+> type scale and motion values were designed for this build. Everything lives
+> in **`assets/css/tokens.css`**, so a further change is a one-file edit. See
+> [BRAND.md](BRAND.md) for the full rationale.
 
 ---
 
@@ -47,6 +48,7 @@ assets/
     sections.css    ← per-section layout and choreography
     fabric.css      ← procedural fabric artwork
   fonts/            ← self-hosted Archivo · Instrument Serif · Inter Tight · Geist Mono
+  img/              ← the logo, keyed off its artwork into alpha masks
   js/
     main.js         ← entry point
     smooth.js       ← inertial scroll (drives real scroll, so sticky still works)
@@ -175,6 +177,14 @@ vendored), the one inline script is pinned by SHA-256 hash, and `form-action` is
 styles, which the scroll engine needs to write custom properties onto elements.
 `frame-ancestors` cannot be set from a meta tag, so add `X-Frame-Options:
 DENY` at the host if you want clickjacking protection too.
+
+**The logo.** `assets/img/` holds the supplied logo cut into five pieces
+(lockup, lockup with tagline, mark, wordmark, stacked) as alpha PNGs, keyed off
+the original artwork. They are painted with `mask-image` and
+`background-color`, not placed as `<img>`, so each one takes the colour of
+whatever chapter it sits on: camel on aubergine, a deeper camel over the light
+chapter where camel would only reach 2.4:1. Nothing about the mark ever
+rotates.
 
 **Browser support.** Any evergreen browser. Without WebGL the scenes are
 replaced by still artwork; without JavaScript everything remains readable.

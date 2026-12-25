@@ -14,7 +14,7 @@
      because the scroll engine writes custom properties to style attributes.
      frame-ancestors is header-only, so set X-Frame-Options at the host. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-Wu9F2d0fsKH6WLK6hLUkywOQEilO4eudl0mrb0Pya80='">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0A09'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%23E1542B' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/img/logo-mark.png">
 
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -126,9 +126,7 @@
 <!-- ============ PRELOADER ============ -->
 <div class="preloader" role="status" aria-live="polite">
   <div class="preloader__inner">
-    <div class="preloader__word" aria-hidden="true">
-      <span style="animation-delay:.05s">V</span><span style="animation-delay:.11s">E</span><span style="animation-delay:.17s">L</span><span style="animation-delay:.23s">O</span><span style="animation-delay:.29s">R</span><span style="animation-delay:.35s">A</span>
-    </div>
+    <span class="preloader__logo" aria-hidden="true"></span>
     <div class="preloader__bar"><i></i></div>
     <div class="preloader__pct">
       <span>Loading the collection</span>
@@ -154,10 +152,7 @@
 <header class="nav">
   <div class="nav__inner">
     <a class="brand" href="index.html" aria-label="Velora — home">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M6 8 L16 26 L26 8" fill="none" stroke="var(--ember)" stroke-width="2.4" stroke-linecap="square"/>
-      </svg>
-      Velora
+      <span class="brand__logo" role="img" aria-label="Velora"></span>
     </a>
 
     <nav class="nav__links" aria-label="Primary">
@@ -287,7 +282,9 @@
     </div>
   </section>
 
-  <div class="divider" data-fx="enter" data-fx-from="1" data-fx-to="0.72" aria-hidden="true"></div>
+  <div class="divider" data-fx="enter" data-fx-from="1" data-fx-to="0.72" aria-hidden="true">
+      <span class="divider__mark"></span>
+    </div>
 
   <!-- ============ COLLECTION ============ -->
   <section class="section" id="collection" data-chapter="Collection">
@@ -618,7 +615,7 @@
   <div class="shell">
     <div class="footer__grid">
       <div class="footer__brandcol">
-        <p class="display h4">Velora</p>
+        <span class="brand__logo footer__mark" role="img" aria-label="Velora"></span>
         <p class="lede" style="font-size:var(--step-0);margin-top:var(--sp-2)">
           Soft architecture for a body in motion. Fourteen pieces a season, made to outlast it.
         </p>
@@ -662,7 +659,10 @@
       </div>
     </div>
 
-    <p class="footer__wordmark" data-fx="enter" data-fx-to="0.78" aria-hidden="true">Velora</p>
+    <div class="signoff" data-fx="enter" data-fx-from="1.0" data-fx-to="0.50">
+      <span class="signoff__logo" role="img" aria-label="Velora"></span>
+      <p class="signoff__line">Timeless style, modern soul</p>
+    </div>
 
     <div class="footer__legal">
       <p class="meta">© <span data-year>2026</span> Velora Studio</p>

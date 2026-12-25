@@ -6,24 +6,27 @@
 
 :root {
   /* ---------- COLOUR ---------- *
-   * A warm-black fashion base with one molten accent.
-   * Warm black (not #000) keeps the palette editorial, not "tech". */
-  --ink:        #0B0A09;   /* base canvas — warm black             */
-  --ink-900:    #100E0C;   /* raised surface                       */
-  --ink-800:    #17140F;   /* cards                                */
-  --ink-700:    #221C16;   /* hairlines on dark                    */
-  --ink-650:    #2B241C;   /* raised hairline / card edge          */
+   * Taken from the Velora logo: a deep aubergine ground (#49204A) and a
+   * warm camel ink (#C28C6A). The page sits a shade below the logo's own
+   * plum so the mark can be laid on it as a raised surface. */
+  --plum:       #49204A;   /* THE brand plum, straight off the logo  */
+  --ink:        #1E0C1F;   /* base canvas — deepest plum             */
+  --ink-900:    #2A1029;   /* raised surface                         */
+  --ink-800:    #351835;   /* cards, media wells                     */
+  --ink-700:    #4A2449;   /* hairlines on dark                      */
+  --ink-650:    #5E325E;   /* raised hairline / card edge            */
 
-  --bone:       #F3EFE8;   /* primary type on dark / light canvas  */
-  --bone-dim:   #CFC6B7;   /* secondary type                       */
-  --sand:       #8C8175;   /* tertiary type, captions              */
+  --bone:       #F4EDE6;   /* primary type on dark / light canvas    */
+  --bone-dim:   #D9CCC0;   /* secondary type                         */
+  --sand:       #A890A2;   /* tertiary type, captions — muted mauve  */
 
-  --linen:      #E7E0D4;   /* light chapter base — paper, not white */
-  --linen-deep: #D8CFC0;   /* light chapter raised surface          */
+  --linen:      #F0E7DD;   /* light chapter base — warm paper        */
+  --linen-deep: #E2D5C7;   /* light chapter raised surface           */
 
-  --ember:      #E1542B;   /* THE accent — CTA, focus, highlight   */
-  --ember-lit:  #FF6E42;   /* accent hover / glow                  */
-  --clay:       #7C5A47;   /* accent partner for gradients         */
+  --ember:      #C28C6A;   /* THE accent — the logo's camel          */
+  --ember-lit:  #DDA685;   /* accent hover / glow                    */
+  --ember-ink:  #7F5438;   /* the accent on linen — camel fails AA   */
+  --clay:       #8E6349;   /* accent partner for gradients           */
 
   /* Functional aliases — components reference these, never raw hex */
   --bg:            var(--ink);

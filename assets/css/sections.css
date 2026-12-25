@@ -132,7 +132,8 @@
   .marquee__track { animation: none; translate: none !important; }
   /* Without the settle, a pinned card is simply covered mid-sentence by
      the next one. Reduced motion gets the cards as a plain column. */
-  .stack__card { position: static; transform: none !important; opacity: 1 !important; }
+  .stack__card { position: static; transform: none !important; }
+  .stack__card::before { opacity: 0 !important; }
 }
 
 /* ---------- MANIFESTO ---------- */
@@ -297,7 +298,15 @@
 .has-fx .stack__card {
   --local: clamp(0, calc(var(--pl, 0) * 3.2 - var(--n) - 0.55), 1);
   transform: scale(calc(1 - var(--local) * 0.045));
-  opacity: calc(1 - var(--local) * 0.35);
+}
+/* A receding card is tinted toward the chapter ground, never made
+   see-through: a translucent card lets the one beneath it read straight
+   through, which is invisible on a dark page and glaring on a light one. */
+.has-fx .stack__card::before {
+  content: ""; position: absolute; inset: 0;
+  border-radius: inherit; pointer-events: none;
+  background: var(--bg-invert, var(--bg));
+  opacity: calc(var(--local, 0) * 0.55);
 }
 .stack__num {
   font-family: var(--font-mono); font-size: var(--step--2);
@@ -419,16 +428,6 @@
 .footer__col a { font-size: var(--step--1); color: var(--fg-muted); transition: color var(--dur-1) var(--ease-out); }
 .footer__col a:hover { color: var(--accent); }
 
-.footer__wordmark {
-  font-family: var(--font-display); font-weight: 800; font-stretch: 125%;
-  font-size: clamp(3.5rem, 17.5vw, 17rem);
-  line-height: 0.78; letter-spacing: -0.045em; text-transform: uppercase;
-  text-align: center; padding-block: var(--sp-3) 0;
-  color: transparent; -webkit-text-stroke: 1px var(--rule-strong);
-  transition: color 1s var(--ease-out), -webkit-text-stroke-color 1s var(--ease-out);
-  user-select: none;
-}
-.footer__wordmark.is-in { color: color-mix(in oklab, var(--bone) 7%, transparent); }
 .footer__legal {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-3);
   padding-block: var(--sp-3); border-top: 1px solid var(--rule);
@@ -489,7 +488,8 @@
   /* Stacking plates need headroom the small viewport does not have, so
      they become a plain column here. */
   .stack__card { position: static; grid-template-columns: 1fr; }
-  .has-fx .stack__card { transform: none; opacity: 1; }
+  .has-fx .stack__card { transform: none; }
+  .has-fx .stack__card::before { opacity: 0; }
   .quote { max-width: none; }
 }
 

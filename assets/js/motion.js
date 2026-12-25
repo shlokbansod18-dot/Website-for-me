@@ -68,7 +68,7 @@ export function splitText(root = document) {
 /* ---------- REVEAL ON ENTER -------------------------------- */
 export function observeReveals(root = document) {
   const targets = root.querySelectorAll(
-    '[data-reveal], [data-split], [data-lines], [data-media-in], [data-count], .footer__wordmark'
+    '[data-reveal], [data-split], [data-lines], [data-media-in], [data-count]'
   );
   if (!('IntersectionObserver' in window)) {
     targets.forEach((t) => t.classList.add('is-in'));

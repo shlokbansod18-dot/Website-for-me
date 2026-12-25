@@ -1,10 +1,11 @@
 # VELORA — Brand System
 
-> **Note on provenance:** this system was designed from scratch for this build.
-> No existing Velora palette or type spec was available in the repository or in
-> session memory. Everything below is a proposal — every value lives in
-> `assets/css/tokens.css`, so replacing it with the real brand spec is a
-> single-file edit, not a rebuild.
+> **Note on provenance:** the colour is the brand's own, sampled directly off
+> the supplied logo artwork: aubergine `#49204A` for the ground, camel
+> `#C28C6A` for the ink. Everything built on top of those two (the tonal
+> ladder, the type scale, the motion values) was designed for this build.
+> Every value lives in `assets/css/tokens.css`, so a change is a single-file
+> edit, not a rebuild.
 
 ---
 
@@ -21,32 +22,39 @@ Voice: plain, specific, slightly severe. Concrete nouns and real numbers
 
 ## 2. Colour
 
-A warm-black base rather than pure black — `#000` reads as software, a warm
-black reads as editorial. One saturated accent carries every call to action.
+Two colours carry the brand, and both come from the logo. The page ground sits
+a shade below the logo's own aubergine so the mark can be laid on it as a
+raised surface rather than disappearing into it.
 
 | Token | Hex | Role |
 |---|---|---|
-| `--ink` | `#0B0A09` | Base canvas — warm black |
-| `--ink-900` | `#100E0C` | Raised surface, menu |
-| `--ink-800` | `#17140F` | Cards, media wells |
-| `--ink-700` | `#221C16` | Hairlines on dark |
-| `--bone` | `#F3EFE8` | Primary type, light surfaces |
-| `--bone-dim` | `#CFC6B7` | Secondary type |
-| `--sand` | `#8C8175` | Captions, metadata |
-| `--ember` | `#E1542B` | **The accent** — CTA, focus, highlight |
-| `--ember-lit` | `#FF6E42` | Accent hover / glow |
-| `--clay` | `#7C5A47` | Gradient partner, tertiary |
+| `--plum` | `#49204A` | The logo's own aubergine |
+| `--ink` | `#1E0C1F` | Base canvas, a shade below the logo |
+| `--ink-900` | `#2A1029` | Raised surface, menu |
+| `--ink-800` | `#351835` | Cards, media wells |
+| `--ink-700` | `#4A2449` | Hairlines on dark |
+| `--bone` | `#F4EDE6` | Primary type, light surfaces |
+| `--bone-dim` | `#D9CCC0` | Secondary type |
+| `--sand` | `#A890A2` | Captions, metadata |
+| `--ember` | `#C28C6A` | **The accent** — the logo's camel |
+| `--ember-lit` | `#DDA685` | Accent hover / glow |
+| `--ember-ink` | `#7F5438` | The accent on linen |
+| `--clay` | `#8E6349` | Gradient partner, tertiary |
 | `--linen` | `#E7E0D4` | The light chapter's canvas |
 | `--linen-deep` | `#D8CFC0` | Raised cards on linen |
 
 **Rules**
 
-- Ember is never a background for body copy — only for chips, buttons,
+- The camel is never a background for body copy, only for chips, buttons,
   the accent marquee, and single highlighted words.
+- **The camel does not survive the light chapter.** On linen it reaches only
+  2.4:1, so `.section--invert` swaps `--accent` for `--ember-ink` (`#7F5438`,
+  5.3:1), a deeper cut of the same hue rather than a different colour.
 - Components reference the functional aliases (`--fg`, `--accent`, `--rule`),
   never raw hex. Re-skinning means editing the ten values above.
-- Body text on `--ink` uses `--bone` (≈ 15.8:1) or `--bone-dim` (≈ 11.4:1).
-  `--sand` is reserved for uppercase metadata at ≥ 12px.
+- Body text on `--ink` uses `--bone` (16.1:1) or `--bone-dim` (11.8:1).
+  `--sand` (6.4:1) is reserved for uppercase metadata at ≥ 12px. The camel
+  reaches 6.4:1 on the dark ground.
 - **One tonal break per page.** "The Cut" inverts to linen and ink. It exists
   so the dark reads as a decision rather than a default, and so the collection
   that follows lands harder. `.section--invert` redefines the whole local
@@ -141,7 +149,27 @@ back to still procedural artwork if WebGL is unavailable.
 
 ---
 
-## 6. Artwork
+## 6. The logo
+
+The supplied artwork is cut into five pieces in `assets/img/`: the horizontal
+lockup, the lockup with the tagline, the mark alone, the wordmark alone, and
+the stacked lockup. Each is an alpha PNG keyed off the original by projecting
+every pixel onto the aubergine-to-camel axis, which keeps the hairline serifs
+intact and leaves no fringe.
+
+They are painted as `mask-image` over `background-color`, never placed as an
+`<img>`. One file therefore serves every context: camel in the nav, deeper
+camel over the light chapter, and a soft camel glow in the footer sign-off.
+
+**The mark never rotates, tilts or tumbles.** It appears in four places and is
+still in all of them: the nav (settling by a few pixels once the page leaves
+the hero), the preloader (wiping up once from its baseline), the divider
+between the manifesto and the collection, and the footer sign-off, where it is
+uncovered from the bottom by scroll and carries the tagline beneath it.
+
+---
+
+## 7. Artwork
 
 There is no photography in this repository. Every fabric plate is generated
 in-browser: an SVG turbulence field displaces a brand gradient into drape
